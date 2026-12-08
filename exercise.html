@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>長者舒緩保健教練（雙語＋上半身關節偵測＋WhatsApp 報告）</title>
+  <style>
+    :root {
+      --primary: #155e75;
+      --accent: #15803d;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --whatsapp: #16a34a;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 22px;
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    header h1 { margin: 0; font-size: 23px; letter-spacing: 0.5px; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mini-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:active { transform: scale(0.97); }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    .big-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 12px 0;
+      color: var(--primary);
+      text-align: center;
+    }
+    .sub-guide {
+      font-size: 21px;
+      color: #334155;
+      text-align: center;
+      margin: 0 0 18px 0;
+    }
+
+    .mega-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 76px;
+      padding: 18px;
+      font-size: 25px;
+      font-weight: 800;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .mega-btn:active { transform: scale(0.98); }
+    .btn-green { background: var(--accent); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+    .btn-blue { background: var(--primary); color: #fff; }
+    .btn-amber { background: var(--warn); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-gray { background: #e2e8f0; color: #1e293b; box-shadow: none; }
+
+    .voice-listen-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      color: #713f12;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .voice-listen-badge.listening {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      animation: pulseBg 1.4s infinite;
+    }
+    @keyframes pulseBg {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .name-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chip-btn {
+      min-height: 60px;
+      border: 3px solid #93c5fd;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .chip-btn:active { background: #dbeafe; transform: scale(0.98); }
+
+    .pain-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .pain-btn {
+      min-height: 82px;
+      padding: 14px 10px;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      background: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .pain-btn:active { transform: scale(0.98); }
+    .pain-btn.selected {
+      border-color: var(--accent);
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .step-pill {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 19px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .phase-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 19px;
+      font-weight: 800;
+      margin-left: 8px;
+    }
+    .phase-explain { background: #fef3c7; color: #92400e; }
+    .phase-ready   { background: #ffedd5; color: #9a3412; }
+    .phase-active  { background: #dcfce7; color: #166534; }
+    .phase-rest    { background: #e0e7ff; color: #3730a3; }
+
+    .camera-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #0f172a;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid var(--primary);
+    }
+    #webcam, #overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    #demo3d-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(241, 245, 249, 0.97);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+    }
+    #demo3d-overlay.hidden {
+      display: none !important;
+    }
+    .demo3d-top-bar {
+      background: #0284c7;
+      color: #fff;
+      padding: 12px 16px;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #three-demo-stage {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+    .demo3d-bottom-hint {
+      background: rgba(15, 23, 42, 0.9);
+      color: #fde047;
+      padding: 14px;
+      font-size: 21px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .hud-legend {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fde047;
+      border: 2px dashed #facc15;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      z-index: 5;
+      text-align: left;
+      line-height: 1.3;
+    }
+    .hud-counter {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #4ade80;
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-size: 36px;
+      font-weight: 900;
+      z-index: 5;
+    }
+    .hud-distance-alert {
+      position: absolute;
+      top: 90px;
+      left: 14px;
+      right: 14px;
+      background: rgba(185, 28, 28, 0.94);
+      color: #fff;
+      border: 3px solid #fde047;
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 21px;
+      font-weight: 900;
+      text-align: center;
+      z-index: 6;
+    }
+    .hud-voice-banner {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      background: rgba(21, 94, 117, 0.94);
+      color: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      font-size: 23px;
+      font-weight: 800;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .feel-btn {
+      width: 100%;
+      min-height: 76px;
+      margin-top: 14px;
+      border-radius: 18px;
+      border: 3px solid #cbd5e1;
+      background: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .feel-btn:active { transform: scale(0.98); }
+    .feel-good { border-color: #16a34a; background: #f0fdf4; color: #14532d; }
+    .feel-same { border-color: #d97706; background: #fffbeb; color: #78350f; }
+    .feel-pain { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      margin: 6px 0 14px 0;
+    }
+    .helper-note {
+      font-size: 16px;
+      color: #475569;
+      margin: -8px 0 14px 0;
+    }
+    .report-box {
+      background: #f0fdf4;
+      border-left: 6px solid var(--accent);
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 19px;
+      white-space: pre-wrap;
+    }
+    .log-row {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 0;
+      font-size: 18px;
+    }
+    .danger-zone {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 2px dashed #fca5a5;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="header-title">🌿 每日保健</h1>
+  <div class="header-actions">
+    <button type="button" class="mini-btn" id="btn-lang-toggle" onclick="toggleLanguage()">🌐 EN</button>
+    <button type="button" class="mini-btn" id="btn-repeat" onclick="repeatLastVoice()">🔊 重聽</button>
+    <button type="button" class="mini-btn" id="btn-logs" onclick="openFamilyView()">👨‍👩‍👧 紀錄</button>
+    <button type="button" class="mini-btn" id="btn-settings" onclick="openSettings()">⚙️</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section id="screen-home">
+    <div id="first-time-name-card" class="card hidden" style="border:3px solid var(--primary);background:#f0f9ff;">
+      <div id="onboard-name-step">
+        <h2 class="big-title" id="onboard-title" style="font-size:26px;">👋 第一次見面，點稱呼你呀？</h2>
+        <p class="sub-guide" id="onboard-desc" style="margin-bottom:10px;">我會先同你打招呼再問你，等綠色提示出現先講名，亦可以喺下面點一下：</p>
+
+        <div id="voice-listen-status" class="voice-listen-badge">
+          ⏳ 系統準備打招呼，請先聽完（未講得住）...
+        </div>
+
+        <button type="button" class="mega-btn btn-blue" id="btn-ask-name-again" style="margin-top:0;margin-bottom:14px;min-height:64px;font-size:22px;" onclick="startVoiceNamePrompt()">
+          🎤 出聲問我一次／重新聽你答
+        </button>
+
+        <div class="name-chips" id="name-chips-box"></div>
+
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="text" id="onboarding-name-input" placeholder="或者輸入稱呼，例如：陳伯、梁婆婆" style="margin:0;flex:1;font-size:21px;min-height:60px;" />
+          <button type="button" class="mega-btn btn-green" id="btn-save-name" style="width:auto;min-width:130px;min-height:60px;margin:0;padding:12px 18px;font-size:22px;" onclick="confirmOnboardingName()">
+            ✅ 記住
+          </button>
+        </div>
+      </div>
+
+      <div id="onboard-phone-box" class="hidden" style="background:#fff;border:3px solid #16a34a;border-radius:14px;padding:16px;margin-top:8px;">
+        <div id="onboard-phone-title" style="font-size:22px;font-weight:800;color:#155e75;margin-bottom:8px;">
+          📲 第二步：請問子女嘅 WhatsApp 電話係幾多號？
+        </div>
+        <div id="phone-listen-status" class="voice-listen-badge" style="font-size:20px;padding:12px;">
+          ⏳ 聽完系統問你之後，等綠色提示出現先讀出電話號碼...
+        </div>
+        <button type="button" class="mega-btn btn-blue" id="btn-ask-phone-again" style="margin-top:0;margin-bottom:12px;min-height:58px;font-size:20px;" onclick="askPhoneByVoiceAndListen()">
+          🎤 出聲再問一次電話號碼
+        </button>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="tel" id="onboarding-phone-input" placeholder="例如：91234567" style="margin:0;flex:1;font-size:22px;min-height:60px;" />
+          <button type="button" class="mega-btn btn-green" id="btn-save-onboard-phone" style="width:auto;min-width:130px;min-height:60px;margin:0;padding:12px 16px;font-size:21px;" onclick="saveOnboardingPhone()">
+            💾 記住
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="big-title" id="welcome-heading">今日邊度覺得緊？</h2>
+      <p class="sub-guide" id="home-sub-guide">點一下唔舒服嘅地方，然後按綠色大掣開始：</p>
+
+      <div class="pain-grid" id="pain-grid"></div>
+
+      <div id="missing-phone-banner" class="hidden" style="background:#fef3c7;border:2px solid #f59e0b;color:#92400e;border-radius:14px;padding:12px 14px;font-size:19px;font-weight:800;margin-top:12px;text-align:center;">
+        <span id="missing-phone-text">⚠️ 尚未設定子女 WhatsApp 電話，完成後無法一鍵發報告。</span><br>
+        <button type="button" class="mini-btn" id="btn-fill-phone-now" style="background:#b45309;margin-top:8px;font-size:17px;" onclick="openSettings()">📲 立即填寫子女電話</button>
+      </div>
+
+      <button type="button" class="mega-btn btn-green" id="btn-start-today" onclick="startTodaySession()">
+        ▶️ 開始今日 3 個動作
+      </button>
+
+      <button type="button" class="mega-btn btn-gray" id="btn-home-help" style="font-size:21px;min-height:60px;" onclick="speakHomeIntro()">
+        🔊 聽語音講解點用
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-coach" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div>
+        <span class="step-pill" id="session-progress">第 1 個動作（共 3 個）</span>
+        <span class="phase-badge phase-explain" id="phase-badge">① 先聽講解</span>
+      </div>
+      <h2 class="big-title" id="coach-title">坐姿雙手慢慢舉高</h2>
+      <p class="sub-guide" id="coach-desc">只要鏡頭影到上半身／關鍵關節就可以，唔使等全身入鏡。</p>
+
+      <div class="camera-wrap">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+
+        <div id="demo3d-overlay" class="hidden">
+          <div class="demo3d-top-bar">
+            <span id="demo3d-title">🧍 3D 教練慢動作示範</span>
+            <span id="demo3d-cycle-badge">示範第 1 / 2 次</span>
+          </div>
+          <div id="three-demo-stage"></div>
+          <div class="demo3d-bottom-hint" id="demo3d-hint">睇清楚兩次示範之後，我哋繼續一齊做</div>
+        </div>
+
+        <div class="hud-legend" id="hud-legend">🟡 黃色虛線：動作示範<br>🔵 藍線：你而家姿勢</div>
+        <div class="hud-counter" id="hud-count">0 / 6</div>
+        <div id="hud-distance-alert" class="hud-distance-alert hidden">
+          📱 請坐正少少對準鏡頭上半身
+        </div>
+        <div class="hud-voice-banner" id="hud-guide">正在語音講解動作...</div>
+      </div>
+
+      <button type="button" class="mega-btn btn-blue" id="btn-replay-intro" onclick="replayCurrentExerciseIntro()">
+        🔊 重新講解＋再講「準備、開始」
+      </button>
+      <button type="button" class="mega-btn btn-amber" id="btn-skip-ex" onclick="completeCurrentExercise(true)">
+        ⏭️ 跳去下一個動作
+      </button>
+      <button type="button" class="mega-btn btn-gray" id="btn-back-home" style="font-size:20px;min-height:58px;" onclick="backToHome()">
+        🏠 返去主畫面
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-feedback" class="hidden">
+    <div class="card" style="text-align:center;">
+      <h2 class="big-title" id="fb-title">🎉 好叻！今日做完晒啦！</h2>
+      <p class="sub-guide" id="fb-desc">點一下你而家覺得點樣，系統會自動記低喺手機：</p>
+
+      <button type="button" class="feel-btn feel-good" id="btn-feel-good" onclick="submitSimpleFeedback(4, 1)">
+        😊 鬆咗好多，好舒服！
+      </button>
+      <button type="button" class="feel-btn feel-same" id="btn-feel-same" onclick="submitSimpleFeedback(4, 3)">
+        😐 差唔多，有少少累
+      </button>
+      <button type="button" class="feel-btn feel-pain" id="btn-feel-pain" onclick="submitSimpleFeedback(5, 6)">
+        😣 仲係有啲痛，想休息
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-family" class="hidden">
+    <div class="card">
+      <h2 id="fam-title" style="margin-top:0;">📋 練習紀錄與健康週報</h2>
+      <button type="button" class="mega-btn btn-blue" id="btn-refresh-report" style="font-size:20px;min-height:58px;" onclick="loadFamilyReport()">
+        🔄 刷新紀錄並生成健康摘要
+      </button>
+      <button type="button" class="mega-btn btn-whatsapp" id="btn-send-whatsapp" style="font-size:20px;min-height:58px;" onclick="sendReportViaWhatsApp()">
+        📲 經 WhatsApp 發送報告畀子女
+      </button>
+      <div id="ai-family-summary" class="report-box" style="margin-top:14px;">點擊上方按鈕載入報告...</div>
+      <h3 id="fam-recent-title" style="margin-bottom:8px;">最近練習紀錄：</h3>
+      <div id="workout-logs">載入中...</div>
+      <button type="button" class="mega-btn btn-gray" id="btn-fam-back" style="font-size:20px;min-height:58px;" onclick="backToHome()">
+        ⬅️ 返回長輩主畫面
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-settings" class="hidden">
+    <div class="card">
+      <h2 id="cfg-title" style="margin-top:0;">⚙️ 設定與資料管理</h2>
+      <label id="lbl-elder-name">長輩稱呼（留空則下次開啟會重新語音問）：</label>
+      <input type="text" id="cfg-elder-name" placeholder="例如：婆婆、伯伯" />
+
+      <label id="lbl-child-phone">子女 WhatsApp 電話號碼（免用 Supabase，直接開啟 WhatsApp 傳送）：</label>
+      <input type="tel" id="cfg-child-phone" placeholder="例如：91234567 或 85291234567" />
+      <p class="helper-note" id="note-child-phone">香港 8 位號碼會自動加上 852 區碼；其他地區請連同國碼輸入（只填數字）。</p>
+
+      <button type="button" class="mega-btn btn-green" id="btn-save-cfg" style="font-size:20px;min-height:58px;" onclick="saveSettings()">💾 儲存設定</button>
+      <button type="button" class="mega-btn btn-gray" id="btn-cfg-back" style="font-size:20px;min-height:58px;" onclick="backToHome()">返回</button>
+
+      <div class="danger-zone">
+        <p id="cfg-danger-desc" style="font-size:18px;color:#7f1d1d;margin:0 0 8px 0;"><b>重新開始／清除本機舊資料：</b><br>會清除已記住嘅稱呼、子女電話及本機運動紀錄，下次開啟會重新語音問你點稱呼。</p>
+        <button type="button" class="mega-btn btn-danger" id="btn-clear-data" style="font-size:20px;min-height:58px;" onclick="clearAllLocalData()">
+          🗑️ 消除舊資料（重設稱呼與紀錄）
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function safeGetItem(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function safeSetItem(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  function safeRemoveItem(k) {
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
+
+  function detectInitialLang() {
+    const saved = safeGetItem("appLang");
+    if (saved === "zh" || saved === "en") return saved;
+    const navLang = (navigator.language || navigator.userLanguage || "zh-HK").toLowerCase();
+    return navLang.startsWith("zh") ? "zh" : "en";
+  }
+
+  let currentLang = detectInitialLang();
+
+  const UI_TEXT = {
+    zh: {
+      headerTitle: "🌿 每日保健",
+      langBtn: "🌐 EN",
+      repeatBtn: "🔊 重聽",
+      logsBtn: "👨‍👩‍👧 紀錄",
+      onboardTitle: "👋 第一次見面，點稱呼你呀？",
+      onboardDesc: "我會先同你打招呼再問你，等綠色提示出現先講名，亦可以喺下面點一下：",
+      listenReady: "⏳ 系統準備打招呼，請先聽完（未講得住）...",
+      askAgainBtn: "🎤 出聲問我一次／重新聽你答",
+      chips: ["伯伯", "婆婆", "阿叔", "阿姨"],
+      namePlaceholder: "或者輸入稱呼，例如：陳伯、梁婆婆",
+      saveNameBtn: "✅ 記住",
+      onboardPhoneTitle: "📲 第二步：請問子女嘅 WhatsApp 電話係幾多號？",
+      phoneListenReady: "⏳ 聽完系統問你之後，等綠色提示出現先讀出電話號碼...",
+      askPhoneAgainBtn: "🎤 出聲再問一次電話號碼",
+      phonePlaceholder: "例如：91234567",
+      savePhoneBtn: "💾 記住",
+      missingPhoneText: "⚠️ 尚未設定子女 WhatsApp 電話，完成後無法一鍵發報告。",
+      fillPhoneNowBtn: "📲 立即填寫子女電話",
+      welcomeDefault: "今日邊度覺得緊？",
+      welcomeWithName: "{name}，今日邊度覺得緊？",
+      homeSubGuide: "點一下唔舒服嘅地方，然後按綠色大掣開始：",
+      painAreas: [
+        { label: "😣 肩頸緊", area: "肩頸僵硬", voice: "揀咗肩頸僵硬" },
+        { label: "🧍 上背酸", area: "上背寒背", voice: "揀咗上背寒背" },
+        { label: "🪑 腰背痛", area: "腰背痠痛", voice: "揀咗腰背痠痛" },
+        { label: "🦵 膝頭無力", area: "膝蓋及大腿無力", voice: "揀咗膝頭同大髀無力" },
+        { label: "💪 膊頭緊", area: "手臂肩周緊繃", voice: "揀咗手臂同膊頭緊" },
+        { label: "🌿 全身鬆下", area: "全身日常保養", voice: "揀咗全身日常鬆一鬆" }
+      ],
+      startBtn: "▶️ 開始今日 3 個動作",
+      preparingBtn: "⏳ 正在為你準備動作...",
+      homeHelpBtn: "🔊 聽語音講解點用",
+      legendHtml: "🟡 黃色虛線：動作示範<br>🔵 藍線：你而家姿勢",
+      demoTitle: "🧍 3D 教練慢動作示範",
+      demoCycle: "示範第 {n} / 2 次",
+      demoBottomHint: "睇清楚兩次示範之後，我哋繼續一齊做",
+      replayBtn: "🔊 重新講解＋再講「準備、開始」",
+      skipBtn: "⏭️ 跳去下一個動作",
+      backHomeBtn: "🏠 返去主畫面",
+      fbTitle: "🎉 好叻！今日做完晒啦！",
+      fbDesc: "點一下你而家覺得點樣，系統會自動記低喺手機：",
+      feelGood: "😊 鬆咗好多，好舒服！",
+      feelSame: "😐 差唔多，有少少累",
+      feelPain: "😣 仲係有啲痛，想休息",
+      famTitle: "📋 練習紀錄與健康週報",
+      refreshBtn: "🔄 刷新紀錄並生成健康摘要",
+      whatsappBtn: "📲 經 WhatsApp 發送報告畀子女",
+      famRecent: "最近練習紀錄：",
+      famBack: "⬅️ 返回長輩主畫面",
+      cfgTitle: "⚙️ 設定與資料管理",
+      lblElderName: "長輩稱呼（留空則下次開啟會重新語音問）：",
+      lblChildPhone: "子女 WhatsApp 電話號碼（免用 Supabase，直接開啟 WhatsApp 傳送）：",
+      noteChildPhone: "香港 8 位號碼會自動加上 852 區碼；其他地區請連同國碼輸入（只填數字）。",
+      saveCfgBtn: "💾 儲存設定",
+      cfgBackBtn: "返回",
+      clearDataBtn: "🗑️ 消除舊資料（重設稱呼與紀錄）",
+      defaultFriend: "老友記",
+      unitRep: "下",
+      unitHold: "秒"
+    },
+    en: {
+      headerTitle: "🌿 Daily Stretch",
+      langBtn: "🌐 中文",
+      repeatBtn: "🔊 Repeat",
+      logsBtn: "👨‍👩‍👧 Logs",
+      onboardTitle: "👋 Hello! Nice to meet you! What should I call you?",
+      onboardDesc: "I will greet you first and ask your name. Wait for the green prompt to speak, or tap below:",
+      listenReady: "⏳ Greeting you first... Please wait until the green prompt appears.",
+      askAgainBtn: "🎤 Greet & Ask My Name Again",
+      chips: ["Grandpa", "Grandma", "Uncle", "Auntie"],
+      namePlaceholder: "Or type your name, e.g. David, Mary",
+      saveNameBtn: "✅ Save",
+      onboardPhoneTitle: "📲 Step 2: What is your family's WhatsApp number?",
+      phoneListenReady: "⏳ Wait for the green prompt after the question, then say the digits...",
+      askPhoneAgainBtn: "🎤 Ask Phone Number Again",
+      phonePlaceholder: "e.g. 91234567",
+      savePhoneBtn: "💾 Save",
+      missingPhoneText: "⚠️ Family WhatsApp number is not set yet, so reports cannot be sent after exercise.",
+      fillPhoneNowBtn: "📲 Enter Family Phone Now",
+      welcomeDefault: "Where feels tight today?",
+      welcomeWithName: "Hello {name}, where feels tight today?",
+      homeSubGuide: "Tap an area that feels stiff, then press the big green button:",
+      painAreas: [
+        { label: "😣 Neck & Shoulders", area: "肩頸僵硬", voice: "Selected neck and shoulders" },
+        { label: "🧍 Upper Back", area: "上背寒背", voice: "Selected upper back" },
+        { label: "🪑 Lower Back", area: "腰背痠痛", voice: "Selected lower back" },
+        { label: "🦵 Knees & Legs", area: "膝蓋及大腿無力", voice: "Selected knees and legs" },
+        { label: "💪 Arms & Shoulders", area: "手臂肩周緊繃", voice: "Selected arms and shoulders" },
+        { label: "🌿 Full Body Relax", area: "全身日常保養", voice: "Selected full body gentle stretch" }
+      ],
+      startBtn: "▶️ Start Today's 3 Exercises",
+      preparingBtn: "⏳ Preparing your exercises...",
+      homeHelpBtn: "🔊 Listen to How It Works",
+      legendHtml: "🟡 Yellow Dashed: Guide<br>🔵 Blue Line: Your Pose",
+      demoTitle: "🧍 3D Coach Slow Demo",
+      demoCycle: "Demo {n} / 2",
+      demoBottomHint: "Watch the 3D demo twice, then we will continue together",
+      replayBtn: "🔊 Re-explain + Say Ready & Start",
+      skipBtn: "⏭️ Skip to Next Exercise",
+      backHomeBtn: "🏠 Back to Home",
+      fbTitle: "🎉 Great job! All done for today!",
+      fbDesc: "Tap how you feel right now so we can save your progress:",
+      feelGood: "😊 Much looser and comfortable!",
+      feelSame: "😐 About the same, slightly tired",
+      feelPain: "😣 Still a bit sore, want to rest",
+      famTitle: "📋 Exercise Logs & Weekly Summary",
+      refreshBtn: "🔄 Refresh Logs & Generate Summary",
+      whatsappBtn: "📲 Send Report to Family via WhatsApp",
+      famRecent: "Recent Exercise Logs:",
+      famBack: "⬅️ Back to Home",
+      cfgTitle: "⚙️ Settings & Data",
+      lblElderName: "Preferred Name (leave blank to ask by voice next time):",
+      lblChildPhone: "Family WhatsApp Number (no Supabase needed, opens WhatsApp directly):",
+      noteChildPhone: "8-digit HK numbers automatically get 852; include country code for other regions.",
+      saveCfgBtn: "💾 Save Settings",
+      cfgBackBtn: "Back",
+      clearDataBtn: "🗑️ Clear Local Data (Reset Name & Logs)",
+      defaultFriend: "Friend",
+      unitRep: "reps",
+      unitHold: "sec"
+    }
+  };
+
+  const EXERCISES = [
+    {
+      id: "ex1", name: "坐姿雙手慢慢舉高", nameEn: "Seated Slow Arm Raise",
+      area: "肩頸僵硬 / 手臂肩周緊繃", target: 6, mode: "rep", region: "upper",
+      desc: "坐直背脊，雙手跟住黃色虛線慢慢舉高，再慢慢放低。",
+      descEn: "Sit tall and slowly raise both arms following the yellow dashed guide, then lower slowly.",
+      detailExplain: "呢個動作係坐喺度，雙手慢慢向上舉高，再慢慢放返低，可以鬆一鬆膊頭同頸。",
+      detailExplainEn: "Sit comfortably, slowly raise both arms overhead, and gently lower them back down to loosen your shoulders and neck.",
+      wrongMovePrompt: "動作未夠標準呀，雙手跟住黃色虛線慢慢向上舉高再放低。",
+      wrongMovePromptEn: "Not quite right. Slowly raise both arms along the yellow line and lower gently.",
+      correctHint: "試下雙手再舉高少少，或者慢慢放低再舉一次，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Try raising your arms a bit higher. Let me show you with the 3D coach twice.",
+      joints: [23, 11, 13], jointsRight: [24, 12, 14], downAngle: 55, upAngle: 130
+    },
+    {
+      id: "ex2", name: "坐姿打開胸口夾背", nameEn: "Seated Chest Opener",
+      area: "上背寒背 / 肩頸僵硬", target: 6, mode: "rep", region: "upper",
+      desc: "雙手屈起舉高，跟住黃色虛線向後打開胸口夾緊背脊。",
+      descEn: "Bend your elbows up and gently open your chest outward following the yellow guide.",
+      detailExplain: "呢個動作係雙手屈起放喺兩邊，跟住黃色虛線慢慢向後打開胸口，夾一夾背脊，幫你挺直個背。",
+      detailExplainEn: "Raise your bent arms to the sides, then slowly open your chest and squeeze your shoulder blades gently.",
+      wrongMovePrompt: "試下保持雙手屈曲，跟住黃色虛線向後打開胸口少少。",
+      wrongMovePromptEn: "Keep elbows bent and gently open your chest along the yellow guide.",
+      correctHint: "手肘保持屈曲向後打開胸口少少，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Keep your elbows bent and open your chest gently. Watch the 3D coach twice.",
+      joints: [11, 13, 15], jointsRight: [12, 14, 16], downAngle: 60, upAngle: 115
+    },
+    {
+      id: "ex3", name: "坐姿左右抬高膝頭", nameEn: "Seated Alternating Knee Lifts",
+      area: "膝蓋及大腿無力 / 全身日常保養", target: 8, mode: "rep", region: "upper",
+      desc: "雙手扶實張凳，跟住黃色虛線左右膝頭輪流慢慢抬高（上半身入鏡即可偵測）。",
+      descEn: "Hold the chair sides and slowly lift your knees; upper-body framing is enough to track.",
+      detailExplain: "呢個動作係雙手扶實張凳兩邊，跟住黃色虛線，左腳同右腳輪流慢慢抬高膝頭，練下大髀力。",
+      detailExplainEn: "Hold the sides of your chair and slowly lift one knee at a time to strengthen your thighs.",
+      wrongMovePrompt: "留意動作方向，跟住黃色虛線慢慢抬高膝頭再放低。",
+      wrongMovePromptEn: "Check your movement—lift one knee gently following the yellow line.",
+      correctHint: "膝頭慢慢抬高少少再放低，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Lift one knee a little higher and lower it slowly. Watch the 3D coach twice.",
+      joints: [11, 23, 25], jointsRight: [12, 24, 26], downAngle: 115, upAngle: 90, invert: true
+    },
+    {
+      id: "ex4", name: "坐姿向前踢直小腿", nameEn: "Seated Leg Extensions",
+      area: "膝蓋及大腿無力", target: 6, mode: "rep", region: "upper",
+      desc: "坐穩張凳，跟住黃色虛線將小腿慢慢向前踢直，再慢慢放低。",
+      descEn: "Sit steady and slowly extend one lower leg forward, then lower it gently.",
+      detailExplain: "呢個動作係坐穩喺張凳度，跟住黃色虛線將小腿慢慢向前伸直，停一停再放低，保護膝頭哥。",
+      detailExplainEn: "Sit steady on your chair, slowly straighten one leg forward, pause briefly, and lower it gently.",
+      wrongMovePrompt: "試下坐穩張凳，將小腿跟住黃色虛線慢慢向前伸直少少。",
+      wrongMovePromptEn: "Sit steady and slowly extend your lower leg forward along the guide.",
+      correctHint: "小腿慢慢向前伸直少少，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Extend your lower leg straight forward gently. Watch the 3D coach twice.",
+      joints: [23, 25, 27], jointsRight: [24, 26, 28], downAngle: 105, upAngle: 150
+    },
+    {
+      id: "ex5", name: "坐姿左右手輪流側身伸展", nameEn: "Seated Alternating Side Bend",
+      area: "腰背痠痛 / 上背寒背", target: 6, mode: "rep", region: "upper",
+      desc: "左右手輪流舉高，跟住黃色虛線身體慢慢向反方向側邊輕輕伸展。",
+      descEn: "Alternate raising left and right arms while gently leaning to the side along the yellow guide.",
+      detailExplain: "呢個動作係左右手輪流舉高，跟住黃色虛線成個人慢慢向側邊輕輕彎一彎，左右兩邊都要做，拉鬆側邊條腰。",
+      detailExplainEn: "Alternate arms and gently lean to the side along the yellow guide, stretching both left and right sides.",
+      wrongMovePrompt: "動作輕柔啲，左右手輪流舉高，跟住黃色虛線向側邊輕輕彎少少。",
+      wrongMovePromptEn: "Keep it gentle—alternate arms and lean slightly to the side.",
+      correctHint: "左右兩邊都要慢慢伸展少少，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Stretch gently on both sides. Watch the 3D coach twice.",
+      joints: [23, 11, 13], jointsRight: [24, 12, 14], downAngle: 60, upAngle: 135
+    },
+    {
+      id: "ex6", name: "雙手胸前慢慢推直", nameEn: "Seated Forward Chest Push",
+      area: "肩頸僵硬 / 上背寒背", target: 6, mode: "rep", region: "upper",
+      desc: "雙手放胸前，跟住黃色虛線慢慢向外推直拉開背脊，再收返埋。",
+      descEn: "Hold hands at chest level, slowly push forward to stretch your upper back, then return.",
+      detailExplain: "呢個動作係雙手放喺胸口前面，跟住黃色虛線慢慢向前推直，再慢慢收返埋，鬆一鬆上背。",
+      detailExplainEn: "Place both hands in front of your chest, slowly push straight forward, and bring them back.",
+      wrongMovePrompt: "試下雙手放喺胸前，跟住黃色虛線慢慢向前推直再收返埋。",
+      wrongMovePromptEn: "Hold hands near your chest and slowly push forward along the guide.",
+      correctHint: "雙手由胸前慢慢向外推直，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Push both hands forward from your chest slowly. Watch the 3D coach twice.",
+      joints: [11, 13, 15], jointsRight: [12, 14, 16], downAngle: 75, upAngle: 145
+    },
+    {
+      id: "ex7", name: "頸部左右慢慢側傾", nameEn: "Gentle Neck Side Tilt",
+      area: "肩頸僵硬", target: 12, mode: "hold", region: "upper",
+      desc: "放鬆膊頭，跟住黃色虛線個頭慢慢側向一邊，保持自然呼吸。",
+      descEn: "Relax your shoulders and gently tilt your head to one side while breathing naturally.",
+      detailExplain: "呢個動作係放鬆膊頭，跟住黃色虛線個頭慢慢側向一邊，唔好用力扯，keep住正常呼吸。",
+      detailExplainEn: "Keep your shoulders relaxed and slowly tilt your ear toward your shoulder while breathing calmly.",
+      wrongMovePrompt: "放鬆膊頭，個頭跟住黃色虛線慢慢側向一邊保持住。",
+      wrongMovePromptEn: "Relax your shoulders and tilt your head gently to the side.",
+      correctHint: "放鬆膊頭，個頭慢慢側向一邊，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Keep shoulders down and tilt your head gently to the side. Watch the 3D coach twice.",
+      holdThreshold: 8
+    },
+    // 改用左右膊頭寬度變化偵測轉身，唔依賴髖關節，近鏡亦順暢
+    {
+      id: "ex8", name: "雙手叉腰慢慢轉身", nameEn: "Seated Gentle Torso Twist",
+      area: "腰背痠痛", target: 4, mode: "twist", region: "upper",
+      desc: "雙手放腰側，跟住黃色虛線上半身慢慢向左向右輕輕轉身。",
+      descEn: "Place hands near your waist and gently turn your upper body left and right.",
+      detailExplain: "呢個動作係坐喺度，雙手放腰側，跟住黃色虛線慢慢向左向右輕輕轉少少就得，唔使轉到好盡。",
+      detailExplainEn: "Sit comfortably, place hands near your waist, and gently turn slightly left and right.",
+      wrongMovePrompt: "慢慢嚟，跟住黃色虛線向左向右輕輕轉少少就得。",
+      wrongMovePromptEn: "Take it easy—gently turn slightly left and right along the guide.",
+      correctHint: "向左向右輕輕轉少少就得，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Just a gentle turn left and right. Watch the 3D coach twice."
+    },
+    {
+      id: "ex9", name: "扶凳慢慢企起坐低", nameEn: "Supported Sit-to-Stand",
+      area: "膝蓋及大腿無力 / 全身日常保養", target: 5, mode: "rep", region: "upper",
+      desc: "跟住黃色虛線慢慢企起身再坐低，上半身入鏡即可偵測。",
+      descEn: "Follow the yellow guide to stand up and sit down; upper-body framing is enough.",
+      detailExplain: "呢個動作係雙腳踩穩地下，跟住黃色虛線慢慢企起身，企穩之後再慢慢坐返落張凳，唔好急。",
+      detailExplainEn: "Place both feet flat on the floor, slowly stand all the way up, and gently sit back down.",
+      wrongMovePrompt: "慢慢嚟，雙腳踩穩跟住黃色虛線企起身再坐低。",
+      wrongMovePromptEn: "Take it slow—stand up steadily and sit back down gently.",
+      correctHint: "雙腳踩穩慢慢企起身再坐低，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Stand up slowly with feet steady and sit back down gently. Watch the 3D coach twice.",
+      joints: [23, 25, 27], jointsRight: [24, 26, 28], downAngle: 110, upAngle: 155
+    },
+    {
+      id: "ex10", name: "深呼吸雙手畫大圓", nameEn: "Deep Breath Arm Circles",
+      area: "全身日常保養 / 肩頸僵硬", target: 5, mode: "rep", region: "upper",
+      desc: "深呼吸，雙手跟住黃色虛線畫大圓圈向上舉，呼氣慢慢放低。",
+      descEn: "Breathe deeply, sweep both arms up in a big circle, and exhale as you lower them.",
+      detailExplain: "呢個動作係跟住黃色虛線，雙手慢慢畫個大圓圈向上舉，跟住慢慢放低，一路自然呼吸。",
+      detailExplainEn: "Sweep both arms outward and upward in a big circle as you inhale, then lower slowly as you exhale.",
+      wrongMovePrompt: "試下雙手跟住黃色虛線畫大圓圈向上舉，再慢慢放低。",
+      wrongMovePromptEn: "Sweep both arms in a big circle along the yellow guide, then lower slowly.",
+      correctHint: "雙手慢慢畫大圓圈向上舉，我搵 3D 教練示範兩次畀你睇。",
+      correctHintEn: "Sweep both arms up in a wide circle slowly. Watch the 3D coach twice.",
+      joints: [23, 11, 13], jointsRight: [24, 12, 14], downAngle: 50, upAngle: 140
+    }
+  ];
+
+  let exercisePhase = "explain";
+  let sequenceTimers = [];
+  let selectedPainIdx = 0;
+  let selectedPainArea = "肩頸僵硬";
+  let sessionQueue = [];
+  let sessionIndex = 0;
+  let sessionResults = [];
+  let currentExercise = EXERCISES[0];
+
+  let poseLandmarker = null;
+  let camRunning = false;
+  let webcamStream = null;
+  let repCount = 0;
+  let stage = "down";
+  let angleHistory = [];
+  let collectedAngles = [];
+  let baseShoulderWidth = null;
+  let lastSpeakTime = 0;
+  let lastHoldTick = 0;
+  let lastSpokenText = "";
+  let pendingFirstSpeech = "";
+  let transitioning = false;
+
+  let isSystemSpeaking = false;
+  let speechSessionId = 0;
+
+  let isShowing3DDemo = false;
+  let demo3DTimer = null;
+  let demo3DCycleTimer = null;
+  let wrongMoveWarnedOnce = false;
+  let lastCoachHintTime = 0;
+  let activePhaseStartTime = 0;
+  let lastDistanceAlertTime = 0;
+  let noPersonFrames = 0;
+
+  let voiceRecognizer = null;
+  let isListeningVoice = false;
+  let latestSummaryText = "";
+
+  function t(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.zh[key] || "";
+  }
+  function exName(ex) { return currentLang === "en" ? ex.nameEn : ex.name; }
+  function exDesc(ex) { return currentLang === "en" ? ex.descEn : ex.desc; }
+  function exExplain(ex) { return currentLang === "en" ? ex.detailExplainEn : ex.detailExplain; }
+  function exWrongPrompt(ex) { return currentLang === "en" ? ex.wrongMovePromptEn : ex.wrongMovePrompt; }
+  function exHint(ex) { return currentLang === "en" ? ex.correctHintEn : ex.correctHint; }
+  function exUnit(ex) { return ex.mode === "hold" ? t("unitHold") : t("unitRep"); }
+
+  function clearSequenceTimers() {
+    sequenceTimers.forEach(function(id) { clearTimeout(id); });
+    sequenceTimers = [];
+  }
+  function scheduleStep(fn, delayMs) {
+    const id = setTimeout(fn, delayMs);
+    sequenceTimers.push(id);
+    return id;
+  }
+
+  function normalizeWhatsAppPhone(raw) {
+    const digits = (raw || "").replace(/\D+/g, "");
+    if (!digits) return "";
+    if (digits.length === 8) return "852" + digits;
+    return digits;
+  }
+
+  function getConfig() {
+    let savedName = "";
+    try { savedName = (localStorage.getItem("elderName") || "").trim(); } catch (e) {}
+    return {
+      elderName: savedName || t("defaultFriend"),
+      hasSavedName: Boolean(savedName),
+      childPhoneRaw: (safeGetItem("childPhone") || "").trim(),
+      childPhoneWa: normalizeWhatsAppPhone(safeGetItem("childPhone") || "")
+    };
+  }
+
+  function refreshMissingPhoneBanner() {
+    const cfg = getConfig();
+    const banner = document.getElementById("missing-phone-banner");
+    if (banner) banner.classList.toggle("hidden", Boolean(cfg.childPhoneWa));
+  }
+
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang === "en" ? "en" : "zh-HK";
+    document.getElementById("header-title").innerText = t("headerTitle");
+    document.getElementById("btn-lang-toggle").innerText = t("langBtn");
+    document.getElementById("btn-repeat").innerText = t("repeatBtn");
+    document.getElementById("btn-logs").innerText = t("logsBtn");
+
+    document.getElementById("onboard-title").innerText = t("onboardTitle");
+    document.getElementById("onboard-desc").innerText = t("onboardDesc");
+    document.getElementById("voice-listen-status").innerText = t("listenReady");
+    document.getElementById("btn-ask-name-again").innerText = t("askAgainBtn");
+    document.getElementById("onboarding-name-input").placeholder = t("namePlaceholder");
+    document.getElementById("btn-save-name").innerText = t("saveNameBtn");
+
+    document.getElementById("onboard-phone-title").innerText = t("onboardPhoneTitle");
+    document.getElementById("phone-listen-status").innerText = t("phoneListenReady");
+    document.getElementById("btn-ask-phone-again").innerText = t("askPhoneAgainBtn");
+    document.getElementById("onboarding-phone-input").placeholder = t("phonePlaceholder");
+    document.getElementById("btn-save-onboard-phone").innerText = t("savePhoneBtn");
+
+    document.getElementById("missing-phone-text").innerText = t("missingPhoneText");
+    document.getElementById("btn-fill-phone-now").innerText = t("fillPhoneNowBtn");
+
+    const chips = t("chips");
+    const chipBox = document.getElementById("name-chips-box");
+    chipBox.innerHTML = "";
+    chips.forEach(function(c) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip-btn";
+      b.innerText = c;
+      b.addEventListener("click", function() { quickSetName(c); });
+      chipBox.appendChild(b);
+    });
+
+    document.getElementById("home-sub-guide").innerText = t("homeSubGuide");
+    const painList = t("painAreas");
+    const painGrid = document.getElementById("pain-grid");
+    painGrid.innerHTML = "";
+    painList.forEach(function(item, idx) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pain-btn" + (idx === selectedPainIdx ? " selected" : "");
+      b.dataset.idx = String(idx);
+      b.innerText = item.label;
+      b.addEventListener("click", function() { selectPainBtn(b); });
+      painGrid.appendChild(b);
+    });
+    selectedPainArea = painList[selectedPainIdx].area;
+
+    document.getElementById("btn-start-today").innerText = t("startBtn");
+    document.getElementById("btn-home-help").innerText = t("homeHelpBtn");
+
+    document.getElementById("hud-legend").innerHTML = t("legendHtml");
+    document.getElementById("demo3d-title").innerText = t("demoTitle");
+    document.getElementById("demo3d-hint").innerText = t("demoBottomHint");
+    document.getElementById("btn-replay-intro").innerText = t("replayBtn");
+    document.getElementById("btn-skip-ex").innerText = t("skipBtn");
+    document.getElementById("btn-back-home").innerText = t("backHomeBtn");
+
+    document.getElementById("fb-title").innerText = t("fbTitle");
+    document.getElementById("fb-desc").innerText = t("fbDesc");
+    document.getElementById("btn-feel-good").innerText = t("feelGood");
+    document.getElementById("btn-feel-same").innerText = t("feelSame");
+    document.getElementById("btn-feel-pain").innerText = t("feelPain");
+
+    document.getElementById("fam-title").innerText = t("famTitle");
+    document.getElementById("btn-refresh-report").innerText = t("refreshBtn");
+    document.getElementById("btn-send-whatsapp").innerText = t("whatsappBtn");
+    document.getElementById("fam-recent-title").innerText = t("famRecent");
+    document.getElementById("btn-fam-back").innerText = t("famBack");
+
+    document.getElementById("cfg-title").innerText = t("cfgTitle");
+    document.getElementById("lbl-elder-name").innerText = t("lblElderName");
+    document.getElementById("lbl-child-phone").innerText = t("lblChildPhone");
+    document.getElementById("note-child-phone").innerText = t("noteChildPhone");
+    document.getElementById("btn-save-cfg").innerText = t("saveCfgBtn");
+    document.getElementById("btn-cfg-back").innerText = t("cfgBackBtn");
+    document.getElementById("btn-clear-data").innerText = t("clearDataBtn");
+
+    applyNameToUI(getConfig(), false);
+  }
+
+  function toggleLanguage() {
+    pendingFirstSpeech = "";
+    stopVoiceListening();
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    isSystemSpeaking = false;
+
+    currentLang = currentLang === "zh" ? "en" : "zh";
+    safeSetItem("appLang", currentLang);
+    applyLanguageUI();
+
+    const cfg = getConfig();
+    if (!cfg.hasSavedName) {
+      askNameByVoiceAndListen();
+    } else if (!cfg.childPhoneWa) {
+      askPhoneByVoiceAndListen();
+    } else if (currentLang === "en") {
+      speak("Switched to English mode. Hello " + cfg.elderName + "! Tap where feels tight, then press the green start button.", true);
+    } else {
+      speak("已切換為廣東話模式，" + cfg.elderName + "你好呀！揀一下今日邊度緊，再按綠色大掣開始。", true);
+    }
+  }
+
+  function speak(text, force = false, onDone = null) {
+    lastSpokenText = text;
+    const now = Date.now();
+    if (!force && now - lastSpeakTime < 2200) {
+      if (onDone) setTimeout(onDone, 400);
+      return;
+    }
+    lastSpeakTime = now;
+
+    if (!("speechSynthesis" in window)) {
+      if (onDone) setTimeout(onDone, 1800);
+      return;
+    }
+
+    const mySession = ++speechSessionId;
+    isSystemSpeaking = true;
+
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = currentLang === "en" ? "en-US" : "zh-HK";
+      utter.rate = currentLang === "en" ? 0.92 : 0.86;
+      utter.pitch = 1.05;
+
+      const voices = window.speechSynthesis.getVoices();
+      if (currentLang === "en") {
+        const enVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().startsWith("en"); });
+        if (enVoice) utter.voice = enVoice;
+      } else {
+        const hkVoice = voices.find(function(v) { return v.lang && (v.lang.toLowerCase().includes("hk") || v.lang.toLowerCase().includes("yue")); });
+        const zhVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().startsWith("zh"); });
+        if (hkVoice) utter.voice = hkVoice;
+        else if (zhVoice) utter.voice = zhVoice;
+      }
+
+      let finished = false;
+      function finishSpeech(waitMs) {
+        if (finished || mySession !== speechSessionId) return;
+        if (window.speechSynthesis.speaking) {
+          setTimeout(function() { finishSpeech(waitMs); }, 200);
+          return;
+        }
+        finished = true;
+        isSystemSpeaking = false;
+        if (onDone) setTimeout(onDone, waitMs);
+      }
+
+      const estDuration = Math.max(3000, Math.min(20000, text.length * (currentLang === "en" ? 130 : 420)));
+      const fallbackTimer = setTimeout(function() {
+        finishSpeech(450);
+      }, estDuration);
+
+      utter.onend = function() {
+        clearTimeout(fallbackTimer);
+        finishSpeech(450);
+      };
+      utter.onerror = function(ev) {
+        clearTimeout(fallbackTimer);
+        if (mySession !== speechSessionId) return;
+        finished = true;
+        isSystemSpeaking = false;
+        if (ev && (ev.error === "not-allowed" || ev.error === "interrupted")) {
+          return;
+        }
+        if (onDone) setTimeout(onDone, 450);
+      };
+
+      window.speechSynthesis.speak(utter);
+    } catch (e) {
+      isSystemSpeaking = false;
+      if (onDone) setTimeout(onDone, 1500);
+    }
+  }
+
+  if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = function() {
+      window.speechSynthesis.getVoices();
+    };
+  }
+
+  function unlockAndPlayPendingSpeech() {
+    if (pendingFirstSpeech) {
+      const msg = pendingFirstSpeech;
+      pendingFirstSpeech = "";
+      const cfg = getConfig();
+      if (!cfg.hasSavedName) {
+        askNameByVoiceAndListen(msg);
+      } else if (!cfg.childPhoneWa) {
+        askPhoneByVoiceAndListen();
+      } else {
+        speak(msg, true);
+      }
+    }
+  }
+  document.addEventListener("pointerdown", unlockAndPlayPendingSpeech, { once: true });
+
+  function repeatLastVoice() {
+    pendingFirstSpeech = "";
+    const cfg = getConfig();
+    const fallback = currentLang === "en"
+      ? "Hello " + cfg.elderName + ", tap where feels tight today, then press the green button to begin."
+      : cfg.elderName + "你好呀！揀一下今日邊度緊，然後按綠色大掣開始。";
+    speak(lastSpokenText || fallback, true);
+  }
+
+  function speakHomeIntro() {
+    pendingFirstSpeech = "";
+    const cfg = getConfig();
+    const msg = currentLang === "en"
+      ? "Hello " + cfg.elderName + "! Tap where feels tight today, then press the big green button. Upper-body framing is enough."
+      : cfg.elderName + "你好呀！喺畫面揀一下今日邊度覺得緊，跟住按下面個綠色大掣。只要上半身入鏡就可以偵測，唔使等成個人落晒入畫面。";
+    speak(msg, true);
+  }
+
+  function updateListenBadge(statusText, active) {
+    const badge = document.getElementById("voice-listen-status");
+    if (!badge) return;
+    badge.innerText = statusText;
+    badge.classList.toggle("listening", Boolean(active));
+  }
+
+  function updatePhoneListenBadge(statusText, active) {
+    const badge = document.getElementById("phone-listen-status");
+    if (!badge) return;
+    badge.innerText = statusText;
+    badge.classList.toggle("listening", Boolean(active));
+  }
+
+  function stopVoiceListening() {
+    isListeningVoice = false;
+    if (voiceRecognizer) {
+      try { voiceRecognizer.stop(); } catch (e) {}
+      voiceRecognizer = null;
+    }
+    updateListenBadge(t("listenReady"), false);
+    updatePhoneListenBadge(t("phoneListenReady"), false);
+  }
+
+  function parseSpokenElderName(rawTranscript) {
+    const clean = (rawTranscript || "").trim();
+    if (!clean) return "";
+    if (currentLang === "en") {
+      const stripped = clean.replace(/^(my name is|call me|i am|i'm)\s+/i, "").trim();
+      return stripped.slice(0, 16);
+    }
+    const compact = clean.replace(/\s+/g, "");
+    if (compact.indexOf("婆婆") !== -1) return "婆婆";
+    if (compact.indexOf("伯伯") !== -1) return "伯伯";
+    if (compact.indexOf("阿叔") !== -1 || compact.indexOf("叔叔") !== -1) return "阿叔";
+    if (compact.indexOf("阿姨") !== -1 || compact.indexOf("姨姨") !== -1) return "阿姨";
+    if (compact.indexOf("公公") !== -1) return "公公";
+    if (compact.indexOf("嫲嫲") !== -1) return "嫲嫲";
+    const strippedZh = compact.replace(/^(我叫|叫我|我係|係|我)/, "").trim();
+    return strippedZh.slice(0, 8);
+  }
+
+  function listenForSpokenName() {
+    if (isSystemSpeaking || (window.speechSynthesis && window.speechSynthesis.speaking)) {
+      setTimeout(listenForSpokenName, 300);
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      updateListenBadge(
+        currentLang === "en"
+          ? "💡 Voice input unavailable here. Tap or type your name below."
+          : "💡 呢部機唔支援語音答話，請直接喺下面點一下或輸入稱呼",
+        false
+      );
+      return;
+    }
+    stopVoiceListening();
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = currentLang === "en" ? "en-US" : "zh-HK";
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      voiceRecognizer = rec;
+      isListeningVoice = true;
+
+      updateListenBadge(
+        currentLang === "en"
+          ? "🟢 SPEAK NOW! Say your name (e.g. Grandma, David)..."
+          : "🟢 嘟！請而家講出你嘅稱呼（例如：伯伯、婆婆）！",
+        true
+      );
+
+      rec.onresult = function(event) {
+        if (!isListeningVoice) return;
+        const transcript = (event.results[0] && event.results[0][0] && event.results[0][0].transcript) || "";
+        const recognizedName = parseSpokenElderName(transcript);
+        stopVoiceListening();
+
+        if (recognizedName) {
+          document.getElementById("onboarding-name-input").value = recognizedName;
+          quickSetName(recognizedName);
+        } else {
+          updateListenBadge(
+            currentLang === "en"
+              ? "⚠️ Didn't catch that. Tap 'Ask Again' or pick below."
+              : "⚠️ 啱啱未聽清楚，請按「重新聽你答」或喺下面點一下",
+            false
+          );
+          const retryMsg = currentLang === "en"
+            ? "Sorry, I didn't catch that. Please say your name again after I finish."
+            : "唔好意思，啱啱未聽清楚，等我講完你再講一次叫你做咩。";
+          speak(retryMsg, true, function() {
+            if (!getConfig().hasSavedName && !document.getElementById("screen-home").classList.contains("hidden")) {
+              setTimeout(listenForSpokenName, 300);
+            }
+          });
+        }
+      };
+
+      rec.onerror = function() {
+        stopVoiceListening();
+        updateListenBadge(
+          currentLang === "en"
+            ? "⚠️ Mic paused. Tap 'Ask Again' or pick below."
+            : "⚠️ 語音暫停咗，可按上面按鈕再試或直接點下面",
+          false
+        );
+      };
+      rec.onend = function() {
+        if (isListeningVoice) {
+          isListeningVoice = false;
+          updateListenBadge(
+            currentLang === "en"
+              ? "⏸️ Listening stopped. Tap 'Ask Again' or pick below."
+              : "⏸️ 收音結束，如未成功請按「重新聽你答」或直接點下面",
+            false
+          );
+        }
+      };
+      rec.start();
+    } catch (e) {
+      isListeningVoice = false;
+    }
+  }
+
+  function askNameByVoiceAndListen(customQuestion) {
+    const q = customQuestion || (currentLang === "en"
+      ? "Hello! Welcome to Daily Stretch! First time meeting you, what should I call you?"
+      : "你好呀！歡迎嚟到每日保健！第一次見面，請問點稱呼你呀？");
+
+    updateListenBadge(
+      currentLang === "en"
+        ? "🔊 Speaking greeting... Please wait until the green prompt appears."
+        : "🔊 系統講緊招呼語，請先聽完（未講得住）...",
+      false
+    );
+
+    speak(q, true, function() {
+      if (!getConfig().hasSavedName && !document.getElementById("screen-home").classList.contains("hidden")) {
+        setTimeout(listenForSpokenName, 300);
+      }
+    });
+  }
+
+  function startVoiceNamePrompt() {
+    pendingFirstSpeech = "";
+    askNameByVoiceAndListen();
+  }
+
+  function listenForSpokenPhone() {
+    if (isSystemSpeaking || (window.speechSynthesis && window.speechSynthesis.speaking)) {
+      setTimeout(listenForSpokenPhone, 300);
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      updatePhoneListenBadge(
+        currentLang === "en"
+          ? "💡 Voice input unavailable here. Please type the phone number below."
+          : "💡 呢部機唔支援語音讀號碼，請直接喺下面輸入",
+        false
+      );
+      return;
+    }
+    stopVoiceListening();
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = currentLang === "en" ? "en-US" : "zh-HK";
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      voiceRecognizer = rec;
+      isListeningVoice = true;
+
+      updatePhoneListenBadge(
+        currentLang === "en"
+          ? "🟢 SPEAK NOW! Say the phone number..."
+          : "🟢 嘟！請而家讀出子女電話號碼（例如：91234567）！",
+        true
+      );
+
+      rec.onresult = function(event) {
+        if (!isListeningVoice) return;
+        const transcript = (event.results[0] && event.results[0][0] && event.results[0][0].transcript) || "";
+        const zhMap = { "零":"0","〇":"0","一":"1","二":"2","兩":"2","三":"3","四":"4","五":"5","六":"6","七":"7","八":"8","九":"9" };
+        const converted = transcript.replace(/[零〇一二兩三四五六七八九]/g, function(ch) { return zhMap[ch] || ch; });
+        const digits = converted.replace(/\D+/g, "");
+        stopVoiceListening();
+
+        if (digits.length >= 8) {
+          document.getElementById("onboarding-phone-input").value = digits;
+          saveOnboardingPhone(true);
+        } else {
+          updatePhoneListenBadge(
+            currentLang === "en"
+              ? "⚠️ Need at least 8 digits. Please type below or tap to try again."
+              : "⚠️ 未聽齊 8 位電話號碼，請直接喺下面輸入或者按上面再試",
+            false
+          );
+          speak(
+            currentLang === "en"
+              ? "I didn't catch the full phone number. Please type it below or tap to try again."
+              : "啱啱未聽齊電話號碼，你可以直接喺下面輸入，或者再試一次。",
+            true
+          );
+        }
+      };
+
+      rec.onerror = function() {
+        stopVoiceListening();
+        updatePhoneListenBadge(
+          currentLang === "en"
+            ? "⚠️ Mic paused. Please type below or tap to try again."
+            : "⚠️ 語音暫停咗，請直接喺下面輸入或按上面再試",
+          false
+        );
+      };
+      rec.onend = function() {
+        if (isListeningVoice) {
+          isListeningVoice = false;
+          updatePhoneListenBadge(t("phoneListenReady"), false);
+        }
+      };
+      rec.start();
+    } catch (e) {
+      isListeningVoice = false;
+    }
+  }
+
+  function askPhoneByVoiceAndListen() {
+    const cfg = getConfig();
+    const q = currentLang === "en"
+      ? "Got it, " + cfg.elderName + "! Next, what is your family's WhatsApp phone number?"
+      : "好，記住叫你" + cfg.elderName + "啦！跟住請問你子女嘅 WhatsApp 電話係幾多號呀？等綠色提示出現先讀出號碼，或者喺下面輸入。";
+
+    updatePhoneListenBadge(
+      currentLang === "en"
+        ? "🔊 Asking for phone number... Please wait for the green prompt."
+        : "🔊 系統問緊電話號碼，請先聽完（未講得住）...",
+      false
+    );
+
+    speak(q, true, function() {
+      if (!getConfig().childPhoneWa && !document.getElementById("screen-home").classList.contains("hidden")) {
+        setTimeout(listenForSpokenPhone, 300);
+      }
+    });
+  }
+
+  function applyNameToUI(cfg, speakGreeting) {
+    const nameCard = document.getElementById("first-time-name-card");
+    const nameStep = document.getElementById("onboard-name-step");
+    const phoneBox = document.getElementById("onboard-phone-box");
+    const heading = document.getElementById("welcome-heading");
+
+    if (cfg.hasSavedName && cfg.childPhoneWa) {
+      stopVoiceListening();
+      nameCard.classList.add("hidden");
+      heading.innerText = t("welcomeWithName").replace("{name}", cfg.elderName);
+      const greetMsg = currentLang === "en"
+        ? "Hello " + cfg.elderName + "! Welcome back! Tap where feels tight today and press the big green button to start."
+        : cfg.elderName + "你好呀！今日精神嗎？揀一下邊度覺得緊，然後按綠色大掣就可以開始啦。";
+      lastSpokenText = greetMsg;
+      if (speakGreeting) {
+        pendingFirstSpeech = greetMsg;
+        speak(greetMsg, true);
+      }
+    } else if (cfg.hasSavedName && !cfg.childPhoneWa) {
+      nameCard.classList.remove("hidden");
+      if (nameStep) nameStep.classList.add("hidden");
+      if (phoneBox) phoneBox.classList.remove("hidden");
+      heading.innerText = t("welcomeWithName").replace("{name}", cfg.elderName);
+      if (speakGreeting) {
+        pendingFirstSpeech = "phone";
+        askPhoneByVoiceAndListen();
+      }
+    } else {
+      nameCard.classList.remove("hidden");
+      if (nameStep) nameStep.classList.remove("hidden");
+      if (phoneBox) phoneBox.classList.add("hidden");
+      heading.innerText = t("welcomeDefault");
+      const firstAskMsg = currentLang === "en"
+        ? "Hello! Welcome to Daily Stretch! First time meeting you, what should I call you?"
+        : "你好呀！歡迎嚟到每日保健！第一次見面，請問點稱呼你呀？你可以直接出聲答我，例如伯伯或者婆婆，亦可以喺下面點一下。";
+      lastSpokenText = firstAskMsg;
+      if (speakGreeting) {
+        pendingFirstSpeech = firstAskMsg;
+        askNameByVoiceAndListen(firstAskMsg);
+      }
+    }
+    refreshMissingPhoneBanner();
+  }
+
+  function quickSetName(name) {
+    pendingFirstSpeech = "";
+    stopVoiceListening();
+    safeSetItem("elderName", name);
+    const cfg = getConfig();
+
+    if (!cfg.childPhoneWa) {
+      applyNameToUI(cfg, false);
+      askPhoneByVoiceAndListen();
+    } else {
+      applyNameToUI(cfg, false);
+      const msg = currentLang === "en"
+        ? "Got it, I will call you " + cfg.elderName + "! Tap where feels tight today and press the green button to start."
+        : "好，記住叫你" + cfg.elderName + "啦！" + cfg.elderName + "你好呀，今日邊度覺得緊？揀一下就可以按綠色大掣開始。";
+      speak(msg, true);
+    }
+  }
+
+  function confirmOnboardingName() {
+    pendingFirstSpeech = "";
+    stopVoiceListening();
+    const val = (document.getElementById("onboarding-name-input").value || "").trim();
+    if (!val) {
+      askNameByVoiceAndListen();
+      return;
+    }
+    quickSetName(val);
+  }
+
+  function saveOnboardingPhone(fromVoice = false) {
+    pendingFirstSpeech = "";
+    stopVoiceListening();
+    const raw = (document.getElementById("onboarding-phone-input").value || "").trim();
+    const wa = normalizeWhatsAppPhone(raw);
+    if (!wa) {
+      alert(currentLang === "en" ? "Please enter a valid phone number." : "請先輸入子女電話號碼（例如：91234567）。");
+      return;
+    }
+    safeSetItem("childPhone", raw);
+    const cfg = getConfig();
+    applyNameToUI(cfg, false);
+    const msg = currentLang === "en"
+      ? "Family WhatsApp number saved! Now tap where feels tight today and press the green button to start."
+      : "好，已經記低子女電話啦！而家可以揀一下邊度覺得緊，再按綠色大掣開始運動。";
+    speak(msg, true);
+    if (!fromVoice) {
+      alert(currentLang === "en" ? "✅ Family phone saved!" : "✅ 已儲存子女 WhatsApp 電話！");
+    }
+  }
+
+  function showScreen(name) {
+    ["home", "coach", "feedback", "family", "settings"].forEach(function(s) {
+      document.getElementById("screen-" + s).classList.toggle("hidden", s !== name);
+    });
+  }
+
+  function backToHome() {
+    clearSequenceTimers();
+    hide3DDemoOverlay();
+    stopCamera();
+    hideDistanceAlert();
+    showScreen("home");
+    applyNameToUI(getConfig(), false);
+  }
+
+  function openSettings() {
+    pendingFirstSpeech = "";
+    stopVoiceListening();
+    clearSequenceTimers();
+    hide3DDemoOverlay();
+    stopCamera();
+    hideDistanceAlert();
+    const cfg = getConfig();
+    document.getElementById("cfg-elder-name").value = safeGetItem("elderName") || "";
+    document.getElementById("cfg-child-phone").value = cfg.childPhoneRaw;
+    showScreen("settings");
+  }
+
+  function saveSettings() {
+    const nameVal = document.getElementById("cfg-elder-name").value.trim();
+    const phoneVal = document.getElementById("cfg-child-phone").value.trim();
+    if (nameVal) safeSetItem("elderName", nameVal);
+    else safeRemoveItem("elderName");
+    if (phoneVal) safeSetItem("childPhone", phoneVal);
+    else safeRemoveItem("childPhone");
+    alert(currentLang === "en" ? "✅ Settings saved!" : "✅ 設定已儲存！");
+    backToHome();
+  }
+
+  function clearAllLocalData() {
+    const ok = confirm(
+      currentLang === "en"
+        ? "Clear all saved name, family phone, and local exercise logs?"
+        : "確定要消除所有本機舊資料（包括已記住嘅稱呼、子女電話同本機運動紀錄）嗎？"
+    );
+    if (!ok) return;
+    clearSequenceTimers();
+    safeRemoveItem("elderName");
+    safeRemoveItem("childPhone");
+    safeRemoveItem("localWorkoutLogs");
+    document.getElementById("onboarding-name-input").value = "";
+    document.getElementById("onboarding-phone-input").value = "";
+    showScreen("home");
+    applyNameToUI(getConfig(), true);
+  }
+
+  function openFamilyView() {
+    pendingFirstSpeech = "";
+    stopVoiceListening();
+    clearSequenceTimers();
+    hide3DDemoOverlay();
+    stopCamera();
+    hideDistanceAlert();
+    showScreen("family");
+    loadFamilyReport();
+  }
+
+  function selectPainBtn(btn) {
+    pendingFirstSpeech = "";
+    stopVoiceListening();
+    document.querySelectorAll(".pain-btn").forEach(function(b) {
+      b.classList.remove("selected");
+    });
+    btn.classList.add("selected");
+    selectedPainIdx = parseInt(btn.dataset.idx || "0", 10);
+    const painItem = t("painAreas")[selectedPainIdx];
+    selectedPainArea = painItem.area;
+    const suffix = currentLang === "en" ? ". Press the green button to start." : "。按綠色大掣就可以開始。";
+    speak(painItem.voice + suffix, true);
+  }
+
+  async function startTodaySession() {
+    pendingFirstSpeech = "";
+    stopVoiceListening();
+    clearSequenceTimers();
+
+    const cfg = getConfig();
+    if (!cfg.childPhoneWa) {
+      const goSet = confirm(
+        currentLang === "en"
+          ? "Family WhatsApp number is not set yet, so reports cannot be sent automatically after exercise. Set it now? (Cancel to exercise first)"
+          : "尚未設定子女 WhatsApp 電話，做完運動會無法一鍵發報告畀子女。\n要唔要而家先去填寫？（按「確定」去填寫，按「取消」先直接開始運動）"
+      );
+      if (goSet) {
+        openSettings();
+        return;
+      }
+    }
+
+    const btn = document.getElementById("btn-start-today");
+    btn.disabled = true;
+    btn.innerText = t("preparingBtn");
+    speak(
+      currentLang === "en"
+        ? cfg.elderName + ", selecting 3 gentle exercises for you, one moment please."
+        : cfg.elderName + "，幫你揀緊最適合嘅三個舒緩動作，請稍等陣。",
+      true
+    );
+
+    try {
+      const matched = EXERCISES.filter(function(e) {
+        return e.area.indexOf(selectedPainArea.slice(0, 2)) !== -1;
+      });
+      let picked = matched.slice(0, 3);
+      for (let i = 0; i < EXERCISES.length; i++) {
+        if (picked.length >= 3) break;
+        const ex = EXERCISES[i];
+        if (!picked.find(function(p) { return p.id === ex.id; })) {
+          picked.push(ex);
+        }
+      }
+
+      sessionQueue = picked;
+      sessionIndex = 0;
+      sessionResults = [];
+      currentExercise = picked[0];
+      exercisePhase = "explain";
+      showScreen("coach");
+      await startCamera();
+      runExerciseSequence(0, false);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = t("startBtn");
+    }
+  }
+
+  function setPhaseBadge(phaseKey, labelText) {
+    const badge = document.getElementById("phase-badge");
+    badge.className = "phase-badge phase-" + phaseKey;
+    badge.innerText = labelText;
+  }
+
+  function hideDistanceAlert() {
+    const el = document.getElementById("hud-distance-alert");
+    if (el) el.classList.add("hidden");
+  }
+
+  function showDistanceAlert(msg) {
+    const el = document.getElementById("hud-distance-alert");
+    if (!el) return;
+    el.innerText = msg;
+    el.classList.remove("hidden");
+  }
+
+  function hide3DDemoOverlay() {
+    isShowing3DDemo = false;
+    if (demo3DTimer) { clearTimeout(demo3DTimer); demo3DTimer = null; }
+    if (demo3DCycleTimer) { clearTimeout(demo3DCycleTimer); demo3DCycleTimer = null; }
+    const overlayEl = document.getElementById("demo3d-overlay");
+    if (overlayEl) overlayEl.classList.add("hidden");
+    if (window.setDemo3DActive) window.setDemo3DActive(false, currentExercise.id);
+  }
+
+  function trigger3DDemoTwice(reasonSpeech) {
+    if (isShowing3DDemo || exercisePhase !== "active" || transitioning) return;
+    isShowing3DDemo = true;
+    wrongMoveWarnedOnce = false;
+
+    const overlayEl = document.getElementById("demo3d-overlay");
+    const badgeEl = document.getElementById("demo3d-cycle-badge");
+    overlayEl.classList.remove("hidden");
+    badgeEl.innerText = t("demoCycle").replace("{n}", "1");
+
+    if (window.setDemo3DActive) {
+      window.setDemo3DActive(true, currentExercise.id);
+    }
+
+    speak(reasonSpeech, true);
+
+    demo3DCycleTimer = setTimeout(function() {
+      if (!isShowing3DDemo) return;
+      badgeEl.innerText = t("demoCycle").replace("{n}", "2");
+      speak(
+        currentLang === "en"
+          ? "Watch once more, second demonstration."
+          : "再睇多一次，示範第二次。",
+        true
+      );
+    }, 3400);
+
+    demo3DTimer = setTimeout(function() {
+      if (!isShowing3DDemo) return;
+      hide3DDemoOverlay();
+      activePhaseStartTime = Date.now();
+      lastCoachHintTime = Date.now();
+      const resumeMsg = currentLang === "en"
+        ? "Now your turn! Follow the yellow dashed line."
+        : "好，3D 人偶示範完兩次啦，到你跟住黃色虛線做，繼續！";
+      document.getElementById("hud-guide").innerText = "🟢 " + resumeMsg;
+      speak(resumeMsg, true);
+    }, 6900);
+  }
+
+  function runExerciseSequence(idx, isBetweenExercisesTransition) {
+    clearSequenceTimers();
+    hide3DDemoOverlay();
+    transitioning = false;
+    sessionIndex = idx;
+    currentExercise = sessionQueue[idx];
+    repCount = 0;
+    stage = "down";
+    angleHistory = [];
+    collectedAngles = [];
+    baseShoulderWidth = null;
+    wrongMoveWarnedOnce = false;
+    lastCoachHintTime = 0;
+    activePhaseStartTime = 0;
+    noPersonFrames = 0;
+    hideDistanceAlert();
+
+    const canvas = document.getElementById("overlay");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width || 640, canvas.height || 480);
+    }
+
+    const stepText = currentLang === "en"
+      ? "Exercise " + (idx + 1) + " of " + sessionQueue.length
+      : "第 " + (idx + 1) + " 個動作（共 " + sessionQueue.length + " 個）";
+    document.getElementById("session-progress").innerText = stepText;
+    document.getElementById("coach-title").innerText = exName(currentExercise);
+    document.getElementById("coach-desc").innerText = exDesc(currentExercise);
+    document.getElementById("hud-count").innerText = "0 / " + currentExercise.target + " " + exUnit(currentExercise);
+
+    const orderPrefix = currentLang === "en"
+      ? (idx === 0 ? "First exercise: " : "Next exercise, number " + (idx + 1) + ": ")
+      : (idx === 0 ? "第一個動作，" : "跟住落嚟第" + (idx + 1) + "個動作，");
+
+    const introSpeech = currentLang === "en"
+      ? orderPrefix + exName(currentExercise) + ". " + exExplain(currentExercise) + " Upper body in frame is enough. Listen carefully before we start."
+      : orderPrefix + "叫「" + exName(currentExercise) + "」。" + exExplain(currentExercise) + " 只要上半身見到就得，唔使等成個人入鏡。聽清楚一次介紹先，跟住我哋準備開始。";
+
+    exercisePhase = "explain";
+    setPhaseBadge("explain", currentLang === "en" ? "① Listening to Guide" : "① 語音講解中");
+    document.getElementById("hud-guide").innerText = currentLang === "en"
+      ? "Listen to instructions first..."
+      : "先聽語音講解一次，未開始計數...";
+
+    const fullSpeech = isBetweenExercisesTransition
+      ? ((currentLang === "en" ? "Great job! Take a quick rest. " : "好叻，呢個動作完成啦，先唞一唞。 ") + introSpeech)
+      : introSpeech;
+
+    speak(fullSpeech, true, function() {
+      scheduleStep(function() { enterReadyWithDashedGuide(); }, 600);
+    });
+  }
+
+  function enterReadyWithDashedGuide() {
+    if (document.getElementById("screen-coach").classList.contains("hidden")) return;
+    exercisePhase = "ready";
+    setPhaseBadge("ready", currentLang === "en" ? "② Yellow Guide • Ready" : "② 黃色虛線・準備");
+    document.getElementById("hud-guide").innerText = currentLang === "en" ? "🟡 Yellow guide is on screen, get ready..." : "🟡 黃色虛線出咗嚟啦，準備...";
+    speak(currentLang === "en" ? "Ready" : "準備", true, function() {
+      scheduleStep(function() { enterActiveCheckPhase(); }, 1200);
+    });
+  }
+
+  function enterActiveCheckPhase() {
+    if (document.getElementById("screen-coach").classList.contains("hidden")) return;
+    exercisePhase = "active";
+    activePhaseStartTime = Date.now();
+    lastCoachHintTime = Date.now();
+    wrongMoveWarnedOnce = false;
+    setPhaseBadge("active", currentLang === "en" ? "③ Start • Follow Along" : "③ 開始・跟住做");
+    document.getElementById("hud-guide").innerText = currentLang === "en" ? "🟢 Start! Follow the yellow dashed line" : "🟢 開始！跟住黃色虛線慢慢做";
+    speak(currentLang === "en" ? "Start! Follow the yellow dashed line slowly." : "開始，跟住黃色虛線慢慢做。", true);
+  }
+
+  function replayCurrentExerciseIntro() {
+    clearSequenceTimers();
+    hide3DDemoOverlay();
+    transitioning = false;
+    repCount = 0;
+    stage = "down";
+    angleHistory = [];
+    collectedAngles = [];
+    baseShoulderWidth = null;
+    wrongMoveWarnedOnce = false;
+    lastCoachHintTime = 0;
+    activePhaseStartTime = 0;
+    noPersonFrames = 0;
+    hideDistanceAlert();
+    document.getElementById("hud-count").innerText = "0 / " + currentExercise.target + " " + exUnit(currentExercise);
+    exercisePhase = "explain";
+    setPhaseBadge("explain", currentLang === "en" ? "① Listening to Guide" : "① 語音講解中");
+    document.getElementById("hud-guide").innerText = currentLang === "en" ? "Repeating instructions..." : "重新講解呢個動作...";
+    const msg = currentLang === "en"
+      ? "Let me explain again. " + exExplain(currentExercise)
+      : "我再講一次畀你聽。" + exExplain(currentExercise) + " 準備好就一齊做。";
+    speak(msg, true, function() {
+      scheduleStep(function() { enterReadyWithDashedGuide(); }, 600);
+    });
+  }
+
+  function drawDashedBodyGuide(ctx, w, h, exId, lm) {
+    const phase = (Math.sin(performance.now() / 650) + 1) / 2;
+
+    let cx = w * 0.5;
+    let shoulderY = h * 0.34;
+    let shoulderHalf = w * 0.16;
+    let torsoH = shoulderHalf * 1.45;
+
+    if (lm && lm[11] && lm[12]) {
+      const lx = lm[11].x * w, ly = lm[11].y * h;
+      const rx = lm[12].x * w, ry = lm[12].y * h;
+      cx = (lx + rx) / 2;
+      shoulderY = (ly + ry) / 2;
+      const detectedHalf = Math.abs(lx - rx) / 2;
+      if (detectedHalf > 20 && detectedHalf < w * 0.42) {
+        shoulderHalf = detectedHalf;
+      }
+      torsoH = shoulderHalf * 1.45;
+      if (lm[23] && lm[24]) {
+        const hipY = ((lm[23].y + lm[24].y) / 2) * h;
+        const detectedTorso = hipY - shoulderY;
+        if (detectedTorso > shoulderHalf * 0.7 && detectedTorso < h * 0.45) {
+          torsoH = detectedTorso;
+        }
+      }
+    }
+
+    const headR = shoulderHalf * 0.38;
+    let headX = cx;
+    let headY = shoulderY - headR * 1.35;
+    const hipY = shoulderY + torsoH;
+    const armLen = shoulderHalf * 1.55;
+    const thighLen = shoulderHalf * 1.15;
+    const shinLen = shoulderHalf * 1.25;
+
+    let lShoulder = { x: cx - shoulderHalf, y: shoulderY };
+    let rShoulder = { x: cx + shoulderHalf, y: shoulderY };
+    let lElbow = { x: lShoulder.x - shoulderHalf * 0.25, y: shoulderY + armLen * 0.52 };
+    let rElbow = { x: rShoulder.x + shoulderHalf * 0.25, y: shoulderY + armLen * 0.52 };
+    let lHand = { x: lElbow.x, y: lElbow.y + armLen * 0.48 };
+    let rHand = { x: rElbow.x, y: rElbow.y + armLen * 0.48 };
+
+    let lHip = { x: cx - shoulderHalf * 0.72, y: hipY };
+    let rHip = { x: cx + shoulderHalf * 0.72, y: hipY };
+    let lKnee = { x: lHip.x - shoulderHalf * 0.15, y: hipY + thighLen * 0.45 };
+    let rKnee = { x: rHip.x + shoulderHalf * 0.15, y: hipY + thighLen * 0.45 };
+    let lFoot = { x: lKnee.x, y: lKnee.y + shinLen };
+    let rFoot = { x: rKnee.x, y: rKnee.y + shinLen };
+
+    if (exId === "ex1" || exId === "ex10") {
+      const ang = (-75 + phase * 150) * (Math.PI / 180);
+      lElbow = { x: lShoulder.x - Math.cos(ang) * armLen * 0.55, y: lShoulder.y - Math.sin(ang) * armLen * 0.55 };
+      lHand  = { x: lShoulder.x - Math.cos(ang) * armLen,        y: lShoulder.y - Math.sin(ang) * armLen };
+      rElbow = { x: rShoulder.x + Math.cos(ang) * armLen * 0.55, y: rShoulder.y - Math.sin(ang) * armLen * 0.55 };
+      rHand  = { x: rShoulder.x + Math.cos(ang) * armLen,        y: rShoulder.y - Math.sin(ang) * armLen };
+    } else if (exId === "ex2") {
+      const spread = 0.25 + phase * 0.75;
+      lElbow = { x: lShoulder.x - shoulderHalf * spread, y: shoulderY - armLen * 0.15 };
+      lHand  = { x: lElbow.x - shoulderHalf * 0.1,      y: lElbow.y - armLen * 0.48 };
+      rElbow = { x: rShoulder.x + shoulderHalf * spread, y: shoulderY - armLen * 0.15 };
+      rHand  = { x: rElbow.x + shoulderHalf * 0.1,      y: rElbow.y - armLen * 0.48 };
+    } else if (exId === "ex3") {
+      const alt = Math.sin(performance.now() / 650);
+      const liftL = Math.max(0, alt) * (thighLen * 0.65);
+      const liftR = Math.max(0, -alt) * (thighLen * 0.65);
+      lKnee.y -= liftL;
+      lFoot.y -= liftL;
+      rKnee.y -= liftR;
+      rFoot.y -= liftR;
+    } else if (exId === "ex4") {
+      const alt = Math.sin(performance.now() / 650);
+      const kickL = Math.max(0, alt);
+      const kickR = Math.max(0, -alt);
+      lFoot = { x: lKnee.x - kickL * shinLen * 0.35, y: lKnee.y + shinLen * (1 - kickL * 0.85) };
+      rFoot = { x: rKnee.x + kickR * shinLen * 0.35, y: rKnee.y + shinLen * (1 - kickR * 0.85) };
+    } else if (exId === "ex5") {
+      const sideWave = Math.sin(performance.now() / 650);
+      const bend = sideWave * shoulderHalf * 0.45;
+      headX += bend * 0.8;
+      lShoulder.x += bend * 0.6;
+      rShoulder.x += bend * 0.6;
+      const liftL = Math.max(0, -sideWave);
+      const liftR = Math.max(0, sideWave);
+      lElbow = { x: lShoulder.x - shoulderHalf * 0.35, y: lShoulder.y - liftL * armLen * 0.55 + (1 - liftL) * armLen * 0.45 };
+      lHand  = { x: lElbow.x - shoulderHalf * 0.25,    y: lElbow.y - liftL * armLen * 0.45 + (1 - liftL) * armLen * 0.45 };
+      rElbow = { x: rShoulder.x + shoulderHalf * 0.35, y: rShoulder.y - liftR * armLen * 0.55 + (1 - liftR) * armLen * 0.45 };
+      rHand  = { x: rElbow.x + shoulderHalf * 0.25,    y: rElbow.y - liftR * armLen * 0.45 + (1 - liftR) * armLen * 0.45 };
+    } else if (exId === "ex6") {
+      const push = 0.2 + phase * 0.85;
+      lElbow = { x: lShoulder.x - shoulderHalf * push * 0.55, y: shoulderY + armLen * 0.25 };
+      lHand  = { x: lShoulder.x - shoulderHalf * push * 1.15, y: shoulderY + armLen * 0.25 };
+      rElbow = { x: rShoulder.x + shoulderHalf * push * 0.55, y: shoulderY + armLen * 0.25 };
+      rHand  = { x: rShoulder.x + shoulderHalf * push * 1.15, y: shoulderY + armLen * 0.25 };
+    } else if (exId === "ex7") {
+      const tilt = Math.sin(performance.now() / 900) * (headR * 0.75);
+      headX += tilt;
+      headY += Math.abs(tilt) * 0.2;
+    } else if (exId === "ex8") {
+      const twist = Math.sin(performance.now() / 750) * (shoulderHalf * 0.42);
+      headX += twist * 0.6;
+      lShoulder.x += twist;
+      rShoulder.x += twist;
+      lElbow = { x: lShoulder.x - shoulderHalf * 0.45, y: shoulderY + torsoH * 0.42 };
+      lHand  = { x: lHip.x + twist * 0.3, y: hipY };
+      rElbow = { x: rShoulder.x + shoulderHalf * 0.45, y: shoulderY + torsoH * 0.42 };
+      rHand  = { x: rHip.x + twist * 0.3, y: hipY };
+    } else if (exId === "ex9") {
+      const standUp = phase * (thighLen * 0.75);
+      headY -= standUp;
+      lShoulder.y -= standUp;
+      rShoulder.y -= standUp;
+      lHip.y -= standUp;
+      rHip.y -= standUp;
+      lElbow = { x: lShoulder.x - shoulderHalf * 0.2, y: lShoulder.y + armLen * 0.5 };
+      lHand  = { x: lElbow.x, y: lElbow.y + armLen * 0.45 };
+      rElbow = { x: rShoulder.x + shoulderHalf * 0.2, y: rShoulder.y + armLen * 0.5 };
+      rHand  = { x: rElbow.x, y: rElbow.y + armLen * 0.45 };
+    }
+
+    const alpha = exercisePhase === "explain" ? 0.55 : 0.92;
+    ctx.save();
+    ctx.strokeStyle = "rgba(250, 204, 21, " + alpha + ")";
+    ctx.fillStyle = "rgba(250, 204, 21, " + (exercisePhase === "explain" ? 0.12 : 0.22) + ")";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.setLineDash([16, 12]);
+
+    ctx.beginPath();
+    ctx.arc(headX, headY, headR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(lShoulder.x, lShoulder.y);
+    ctx.lineTo(rShoulder.x, rShoulder.y);
+    ctx.lineTo(rHip.x, rHip.y);
+    ctx.lineTo(lHip.x, lHip.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(lShoulder.x, lShoulder.y);
+    ctx.lineTo(lElbow.x, lElbow.y);
+    ctx.lineTo(lHand.x, lHand.y);
+    ctx.moveTo(rShoulder.x, rShoulder.y);
+    ctx.lineTo(rElbow.x, rElbow.y);
+    ctx.lineTo(rHand.x, rHand.y);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(lHip.x, lHip.y);
+    ctx.lineTo(lKnee.x, lKnee.y);
+    ctx.lineTo(lFoot.x, lFoot.y);
+    ctx.moveTo(rHip.x, rHip.y);
+    ctx.lineTo(rKnee.x, rKnee.y);
+    ctx.lineTo(rFoot.x, rFoot.y);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fde047";
+    [lHand, rHand, lFoot, rFoot].forEach(function(pt) {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
+  async function startCamera() {
+    if (camRunning) return;
+    try {
+      const video = document.getElementById("webcam");
+      webcamStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      video.srcObject = webcamStream;
+      await video.play();
+      camRunning = true;
+      requestAnimationFrame(predictLoop);
+
+      if (window.loadMediaPipeVision && !poseLandmarker) {
+        window.loadMediaPipeVision().then(function(lm) {
+          poseLandmarker = lm;
+        }).catch(function(err) {
+          console.warn("MediaPipe load fallback:", err);
+        });
+      }
+    } catch (err) {
+      speak(currentLang === "en" ? "Cannot access camera. Please check camera permission." : "開唔到鏡頭，請檢查一下瀏覽器鏡頭權限。", true);
+      document.getElementById("hud-guide").innerText = currentLang === "en" ? "Camera unavailable" : "無法開啟鏡頭，請檢查權限設定";
+    }
+  }
+
+  function stopCamera() {
+    camRunning = false;
+    if (webcamStream) {
+      webcamStream.getTracks().forEach(function(t) { t.stop(); });
+      webcamStream = null;
+    }
+  }
+
+  function calcAngle(a, b, c) {
+    if (!a || !b || !c) return 0;
+    const rad = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
+    let deg = Math.abs((rad * 180.0) / Math.PI);
+    if (deg > 180.0) deg = 360.0 - deg;
+    return deg;
+  }
+
+  function smoothAngle(val) {
+    angleHistory.push(val);
+    if (angleHistory.length > 5) angleHistory.shift();
+    return angleHistory.reduce(function(s, v) { return s + v; }, 0) / angleHistory.length;
+  }
+
+  function checkRequiredRegionInFrame(lm) {
+    if (!lm) return false;
+    if (exercisePhase !== "active") {
+      hideDistanceAlert();
+      return false;
+    }
+    const coreUpperIndices = [11, 12, 13, 14];
+    let visibleCount = 0;
+    for (let i = 0; i < coreUpperIndices.length; i++) {
+      const pt = lm[coreUpperIndices[i]];
+      if (pt && (pt.visibility === undefined || pt.visibility >= 0.2) && pt.x >= 0 && pt.x <= 1 && pt.y >= 0 && pt.y <= 1) {
+        visibleCount++;
+      }
+    }
+
+    if (visibleCount < 2) {
+      const uiAlert = currentLang === "en"
+        ? "📱 Please sit in front of the camera so your upper body is visible."
+        : "📱 請坐正少少，等鏡頭見到你嘅上半身。";
+      const voiceAlert = currentLang === "en"
+        ? "Please sit in front of the camera so I can see your upper body."
+        : "請坐正少少，等鏡頭見到你嘅上半身。";
+      showDistanceAlert(uiAlert);
+      const now = Date.now();
+      if (now - lastDistanceAlertTime > 9000 && !isShowing3DDemo && !isSystemSpeaking) {
+        lastDistanceAlertTime = now;
+        speak(voiceAlert, true);
+      }
+      return true;
+    } else {
+      hideDistanceAlert();
+      return false;
+    }
+  }
+
+  function predictLoop() {
+    if (!camRunning) return;
+    const video = document.getElementById("webcam");
+    const canvas = document.getElementById("overlay");
+    const ctx = canvas.getContext("2d");
+
+    if (video.readyState >= 2) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      let detectedLm = null;
+      if (poseLandmarker) {
+        try {
+          const results = poseLandmarker.detectForVideo(video, performance.now());
+          detectedLm = (results.landmarks && results.landmarks.length > 0) ? results.landmarks[0] : null;
+        } catch (e) {}
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawDashedBodyGuide(ctx, canvas.width, canvas.height, currentExercise.id, detectedLm);
+
+      if (detectedLm) {
+        noPersonFrames = 0;
+        const missingRequiredPart = checkRequiredRegionInFrame(detectedLm);
+
+        if (exercisePhase === "active" && !transitioning && !isShowing3DDemo) {
+          if (window.VisionDrawingUtils && window.VisionPoseConnections) {
+            const drawingUtils = new window.VisionDrawingUtils(ctx);
+            drawingUtils.drawConnectors(detectedLm, window.VisionPoseConnections, { color: "#38bdf8", lineWidth: 5 });
+            drawingUtils.drawLandmarks(detectedLm, { color: "#4ade80", radius: 6 });
+          }
+          if (!missingRequiredPart) {
+            processExerciseLogic(detectedLm, canvas.height);
+          }
+        }
+      } else if (poseLandmarker && exercisePhase === "active" && !transitioning && !isShowing3DDemo) {
+        noPersonFrames++;
+        document.getElementById("hud-guide").innerText = currentLang === "en"
+          ? "Please sit in front of the camera"
+          : "請坐正少少對準畫面";
+        if (noPersonFrames === 90 && !isSystemSpeaking) {
+          const msg = currentLang === "en"
+            ? "I cannot see you. Please move into the camera view."
+            : "鏡頭睇唔到你呀，請坐正少少對準畫面。";
+          showDistanceAlert("📱 " + msg);
+          speak(msg, true);
+        }
+      }
+    }
+    requestAnimationFrame(predictLoop);
+  }
+
+  function getEffectiveJoints(lm, jointsList) {
+    if (!jointsList) return null;
+    const [a, b, c] = jointsList;
+    if (lm[a] && lm[b] && lm[c]) return [lm[a], lm[b], lm[c]];
+    if (lm[11] && lm[13] && lm[15]) return [lm[11], lm[13], lm[15]];
+    if (lm[12] && lm[14] && lm[16]) return [lm[12], lm[14], lm[16]];
+    return null;
+  }
+
+  function processExerciseLogic(lm, imgHeight) {
+    if (exercisePhase !== "active" || isShowing3DDemo) return;
+    const ex = currentExercise;
+    const guideEl = document.getElementById("hud-guide");
+    const countEl = document.getElementById("hud-count");
+    const now = Date.now();
+
+    function onOneRepDone(metricVal) {
+      repCount++;
+      lastCoachHintTime = Date.now();
+      collectedAngles.push(metricVal);
+      countEl.innerText = repCount + " / " + ex.target + " " + exUnit(ex);
+      guideEl.innerText = currentLang === "en"
+        ? "Great! Rep " + repCount + ", return slowly"
+        : "好叻！第 " + repCount + " 下，慢慢返嚟";
+      if (repCount >= ex.target) {
+        completeCurrentExercise(false);
+      } else {
+        const praise = currentLang === "en"
+          ? (repCount === Math.ceil(ex.target / 2) ? repCount + " done, halfway there, great job!" : repCount + ", slowly back")
+          : (repCount === Math.ceil(ex.target / 2) ? repCount + " 下啦，做咗一半，做得好好！" : repCount + " 下，慢慢還原");
+        speak(praise, true);
+      }
+    }
+
+    if (ex.mode === "twist") {
+      if (!lm[11] || !lm[12]) return;
+      const curWidth = Math.abs(lm[11].x - lm[12].x);
+      if (!baseShoulderWidth || curWidth > baseShoulderWidth) {
+        baseShoulderWidth = curWidth;
+      }
+      const ratio = baseShoulderWidth > 0.02 ? (curWidth / baseShoulderWidth) : 1;
+      const smoothRatio = smoothAngle(ratio);
+      const twistPct = Math.round(Math.max(0, Math.min(100, (1 - smoothRatio) * 180)));
+
+      if (twistPct <= 10) {
+        stage = "down";
+        guideEl.innerText = currentLang === "en"
+          ? "Turn gently left or right along the yellow guide"
+          : "跟住黃色虛線，慢慢向左向右輕輕轉身";
+      } else if (twistPct >= 18 && stage === "down") {
+        stage = "up";
+        wrongMoveWarnedOnce = false;
+        onOneRepDone(twistPct);
+      } else if (now - activePhaseStartTime > 9500 && !wrongMoveWarnedOnce && now - lastCoachHintTime > 4500 && repCount === 0) {
+        wrongMoveWarnedOnce = true;
+        lastCoachHintTime = now;
+        guideEl.innerText = "⚠️ " + exWrongPrompt(ex);
+        speak(exWrongPrompt(ex), true);
+      } else if (repCount === 0 && activePhaseStartTime && (now - activePhaseStartTime > 14000) && (now - lastCoachHintTime > 8000)) {
+        lastCoachHintTime = now;
+        trigger3DDemoTwice(exHint(ex));
+      }
+      return;
+    }
+
+    if (ex.mode === "hold") {
+      if (!lm[7] || !lm[8]) return;
+      const earDiffPx = Math.abs(lm[7].y - lm[8].y) * imgHeight;
+      if (earDiffPx >= ex.holdThreshold) {
+        if (now - lastHoldTick >= 1000) {
+          lastHoldTick = now;
+          lastCoachHintTime = now;
+          wrongMoveWarnedOnce = false;
+          repCount++;
+          collectedAngles.push(Math.round(earDiffPx));
+          countEl.innerText = repCount + " / " + ex.target + " " + exUnit(ex);
+          guideEl.innerText = currentLang === "en"
+            ? "Hold steady, " + repCount + " sec..."
+            : "保持住，" + repCount + " 秒...";
+          if (repCount === Math.floor(ex.target / 2)) {
+            speak(currentLang === "en" ? "Doing great, halfway there!" : "做得好好，保持自然呼吸，仲有一半", true);
+          }
+          if (repCount >= ex.target) {
+            completeCurrentExercise(false);
+          }
+        }
+      } else {
+        guideEl.innerText = currentLang === "en"
+          ? "Follow the yellow guide, tilt head gently"
+          : "跟住黃色虛線，個頭慢慢側向一邊";
+        if (now - activePhaseStartTime > 4500 && !wrongMoveWarnedOnce && now - lastCoachHintTime > 4000) {
+          wrongMoveWarnedOnce = true;
+          lastCoachHintTime = now;
+          guideEl.innerText = "⚠️ " + exWrongPrompt(ex);
+          speak(exWrongPrompt(ex), true);
+        } else if (now - lastCoachHintTime > 8000 && now - activePhaseStartTime > 7000) {
+          lastCoachHintTime = now;
+          trigger3DDemoTwice(exHint(ex));
+        }
+      }
+      return;
+    }
+
+    const leftPts = getEffectiveJoints(lm, ex.joints);
+    const rightPts = getEffectiveJoints(lm, ex.jointsRight);
+    if (!leftPts && !rightPts) return;
+
+    const leftDeg = leftPts ? calcAngle(leftPts[0], leftPts[1], leftPts[2]) : null;
+    const rightDeg = rightPts ? calcAngle(rightPts[0], rightPts[1], rightPts[2]) : null;
+    const validDegs = [leftDeg, rightDeg].filter(function(v) { return typeof v === "number" && !Number.isNaN(v); });
+    if (validDegs.length === 0) return;
+
+    const rawDeg = ex.invert ? Math.min.apply(null, validDegs) : Math.max.apply(null, validDegs);
+    const deg = Math.round(smoothAngle(rawDeg));
+
+    if (!ex.invert) {
+      if (deg <= ex.downAngle) {
+        stage = "down";
+        guideEl.innerText = currentLang === "en" ? "Follow the yellow guide, extend slowly" : "跟住黃色虛線，慢慢向上伸展";
+      } else if (deg >= ex.upAngle && stage === "down") {
+        stage = "up";
+        wrongMoveWarnedOnce = false;
+        onOneRepDone(deg);
+      } else if (stage === "down" && deg > ex.downAngle + 15) {
+        if (now - activePhaseStartTime > 4000 && !wrongMoveWarnedOnce && now - lastCoachHintTime > 4000) {
+          wrongMoveWarnedOnce = true;
+          lastCoachHintTime = now;
+          guideEl.innerText = "⚠️ " + exWrongPrompt(ex);
+          speak(exWrongPrompt(ex), true);
+        } else if (now - lastCoachHintTime > 8000 && now - activePhaseStartTime > 7000) {
+          lastCoachHintTime = now;
+          trigger3DDemoTwice(exHint(ex));
+          return;
+        }
+      }
+    } else {
+      if (deg >= ex.downAngle) {
+        stage = "down";
+        guideEl.innerText = currentLang === "en" ? "Follow the yellow guide, move slowly" : "跟住黃色虛線，慢慢做動作";
+      } else if (deg <= ex.upAngle && stage === "down") {
+        stage = "up";
+        wrongMoveWarnedOnce = false;
+        onOneRepDone(deg);
+      } else if (stage === "down" && deg < ex.downAngle - 12) {
+        if (now - activePhaseStartTime > 4000 && !wrongMoveWarnedOnce && now - lastCoachHintTime > 4000) {
+          wrongMoveWarnedOnce = true;
+          lastCoachHintTime = now;
+          guideEl.innerText = "⚠️ " + exWrongPrompt(ex);
+          speak(exWrongPrompt(ex), true);
+        } else if (now - lastCoachHintTime > 8000 && now - activePhaseStartTime > 7000) {
+          lastCoachHintTime = now;
+          trigger3DDemoTwice(exHint(ex));
+          return;
+        }
+      }
+    }
+
+    if (repCount === 0 && activePhaseStartTime && (now - activePhaseStartTime > 10000) && (now - lastCoachHintTime > 8000)) {
+      lastCoachHintTime = now;
+      trigger3DDemoTwice(exHint(ex));
+    }
+  }
+
+  function completeCurrentExercise(manualSkip) {
+    if (transitioning) return;
+    transitioning = true;
+    exercisePhase = "rest";
+    hide3DDemoOverlay();
+    hideDistanceAlert();
+    clearSequenceTimers();
+
+    const avgAngle = collectedAngles.length
+      ? Math.round(collectedAngles.reduce(function(a, b) { return a + b; }, 0) / collectedAngles.length)
+      : 0;
+
+    sessionResults.push({
+      exercise_id: currentExercise.id,
+      exercise_name: exName(currentExercise),
+      target_area: currentExercise.area,
+      reps_completed: repCount,
+      target_reps: currentExercise.target,
+      avg_angle: avgAngle
+    });
+
+    if (sessionIndex + 1 < sessionQueue.length) {
+      const nextIdx = sessionIndex + 1;
+      setPhaseBadge("rest", currentLang === "en" ? "⏸️ Taking a Rest" : "⏸️ 唞一唞");
+      document.getElementById("hud-guide").innerText = currentLang === "en"
+        ? "👏 Take a rest..."
+        : "👏 唞一唞...";
+
+      const restSpeech = currentLang === "en"
+        ? (manualSkip ? "Okay, skipping to the next exercise. Take a breather." : "Well done! Exercise finished, take a short rest.")
+        : (manualSkip ? "好，我哋跳去下一個動作，先唞一唞。" : "好叻，呢個動作完成啦，先唞一唞。");
+
+      speak(restSpeech, true, function() {
+        scheduleStep(function() { runExerciseSequence(nextIdx, true); }, 500);
+      });
+    } else {
+      stopCamera();
+      showScreen("feedback");
+      const doneSpeech = currentLang === "en"
+        ? "Awesome! You completed all three exercises today! Tap below to let me know how you feel."
+        : "好叻呀！今日三個動作全部做完晒啦！請點一下畫面上面，話我知你而家覺得點樣。";
+      speak(doneSpeech, true);
+    }
+  }
+
+  async function submitSimpleFeedback(painBefore, painAfter) {
+    const cfg = getConfig();
+
+    const rowsToInsert = sessionResults.map(function(r) {
+      return {
+        elder_name: cfg.elderName,
+        exercise_id: r.exercise_id,
+        exercise_name: r.exercise_name,
+        target_area: r.target_area,
+        reps_completed: r.reps_completed,
+        target_reps: r.target_reps,
+        avg_angle: r.avg_angle,
+        pain_before: painBefore,
+        pain_after: painAfter
+      };
+    });
+
+    const localLogs = JSON.parse(safeGetItem("localWorkoutLogs") || "[]");
+    rowsToInsert.forEach(function(item) {
+      localLogs.unshift(Object.assign({}, item, { created_at: new Date().toISOString() }));
+    });
+    safeSetItem("localWorkoutLogs", JSON.stringify(localLogs.slice(0, 200)));
+
+    const closingSpeech = currentLang === "en"
+      ? (painAfter > painBefore
+          ? "Got it " + cfg.elderName + ", I noted that you still feel a bit sore. Have some warm water and rest."
+          : "Got it " + cfg.elderName + ", your progress is saved! Great job, remember to drink some warm water!")
+      : (painAfter > painBefore
+          ? "收到啦" + cfg.elderName + "，已經幫你記低今日仲有少少痛，記得飲杯暖水休息下。"
+          : "收到啦" + cfg.elderName + "，已經幫你記低今日成績啦，你好叻，記得飲杯暖水！");
+
+    speak(closingSpeech, true);
+
+    if (cfg.childPhoneWa) {
+      const goWa = confirm(
+        currentLang === "en"
+          ? "Progress saved! Send today's report to family on WhatsApp now?"
+          : "✅ 已經記低今日成績啦！要唔要即刻經 WhatsApp 發送報告畀子女？"
+      );
+      if (goWa) {
+        latestSummaryText = buildSummaryFromLogs(localLogs);
+        sendReportViaWhatsApp();
+        return;
+      }
+    } else {
+      alert(currentLang === "en" ? "✅ Progress saved! Remember to drink some warm water!" : "✅ 已經記低今日成績啦！辛苦晒，記得飲杯暖水！");
+    }
+    backToHome();
+  }
+
+  function buildSummaryFromLogs(rows) {
+    const cfg = getConfig();
+    if (!rows || rows.length === 0) {
+      return currentLang === "en" ? "Not enough records to generate summary yet." : "尚未有足夠紀錄生成報告。";
+    }
+    const improved = rows.filter(function(r) { return r.pain_after < r.pain_before; }).length;
+    const latestThree = rows.slice(0, 3).map(function(r) {
+      return "• " + r.exercise_name + " (" + r.reps_completed + "/" + r.target_reps + ")";
+    }).join("\n");
+
+    return currentLang === "en"
+      ? "📊 [Daily Stretch Report]\nName: " + cfg.elderName + "\nCompleted logs: " + rows.length + "\nFelt looser after: " + improved + "\nRecent:\n" + latestThree
+      : "📊【長者舒緩保健報告】\n稱呼：" + cfg.elderName + "\n累計完成紀錄：" + rows.length + " 項\n感覺明顯更輕鬆：" + improved + " 項\n最近動作：\n" + latestThree;
+  }
+
+  async function loadFamilyReport() {
+    const logsEl = document.getElementById("workout-logs");
+    const summaryEl = document.getElementById("ai-family-summary");
+
+    logsEl.innerText = currentLang === "en" ? "Loading exercise logs..." : "正在讀取運動紀錄...";
+    summaryEl.innerText = currentLang === "en" ? "Analyzing data..." : "正在分析數據...";
+
+    const rows = JSON.parse(safeGetItem("localWorkoutLogs") || "[]");
+
+    if (rows.length === 0) {
+      latestSummaryText = "";
+      logsEl.innerText = currentLang === "en" ? "No exercise logs yet." : "暫時未有任何運動紀錄。";
+      summaryEl.innerText = currentLang === "en" ? "Not enough records to generate summary yet." : "尚未有足夠紀錄生成報告。";
+      return;
+    }
+
+    logsEl.innerHTML = rows.slice(0, 15).map(function(r) {
+      const dt = new Date(r.created_at).toLocaleString(currentLang === "en" ? "en-US" : "zh-HK", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      return '<div class="log-row"><b>' + r.exercise_name + '</b>（' + dt + '）<br>'
+        + (currentLang === "en" ? 'Done: ' : '完成：') + r.reps_completed + '/' + r.target_reps
+        + (currentLang === "en" ? ' | Angle: ' : ' ｜ 幅度：') + r.avg_angle + '°'
+        + (currentLang === "en" ? ' | Comfort: ' : ' ｜ 感覺分數：') + r.pain_before + ' ➔ <b>' + r.pain_after + '</b></div>';
+    }).join("");
+
+    latestSummaryText = buildSummaryFromLogs(rows);
+    summaryEl.innerText = latestSummaryText;
+  }
+
+  function sendReportViaWhatsApp() {
+    const cfg = getConfig();
+    const rows = JSON.parse(safeGetItem("localWorkoutLogs") || "[]");
+    const reportText = latestSummaryText || buildSummaryFromLogs(rows);
+
+    if (!cfg.childPhoneWa) {
+      alert(
+        currentLang === "en"
+          ? "Please enter family WhatsApp number in Settings first."
+          : "請先喺「⚙️ 設定」入面填寫子女 WhatsApp 電話號碼。"
+      );
+      openSettings();
+      return;
+    }
+
+    const encodedText = encodeURIComponent(reportText);
+    const waUrl = "https://wa.me/" + cfg.childPhoneWa + "?text=" + encodedText;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  }
+
+  applyLanguageUI();
+  const initCfg = getConfig();
+  if (new URLSearchParams(location.search).get("role") === "family") {
+    openFamilyView();
+  } else {
+    applyNameToUI(initCfg, true);
+  }
+</script>
+
+<script type="module">
+  import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js";
+
+  window.loadMediaPipeVision = async () => {
+    const visionMod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+    const { PoseLandmarker, FilesetResolver, DrawingUtils } = visionMod;
+    window.VisionDrawingUtils = DrawingUtils;
+    window.VisionPoseConnections = PoseLandmarker.POSE_CONNECTIONS;
+    const vision = await FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+    );
+    return await PoseLandmarker.createFromOptions(vision, {
+      baseOptions: {
+        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+        delegate: "GPU"
+      },
+      runningMode: "VIDEO",
+      numPoses: 1,
+      minPoseDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+  };
+
+  const stageEl = document.getElementById("three-demo-stage");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#e2e8f0");
+
+  const camera3D = new THREE.PerspectiveCamera(42, 3 / 4, 0.1, 50);
+  camera3D.position.set(0, 1.35, 3.3);
+  camera3D.lookAt(0, 1.05, 0);
+
+  const renderer3D = new THREE.WebGLRenderer({ antialias: true });
+  renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stageEl.appendChild(renderer3D.domElement);
+
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.45);
+  scene.add(hemiLight);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+  dirLight.position.set(2, 4, 3);
+  scene.add(dirLight);
+
+  const chairMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.7 });
+  const seatMesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.78), chairMat);
+  seatMesh.position.set(0, 0.52, 0.05);
+  scene.add(seatMesh);
+
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 });
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.55 });
+
+  const rootGroup = new THREE.Group();
+  rootGroup.position.set(0, 0.56, 0);
+  scene.add(rootGroup);
+
+  const pelvis = new THREE.Group();
+  rootGroup.add(pelvis);
+
+  const torsoGroup = new THREE.Group();
+  pelvis.add(torsoGroup);
+  const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.66, 0.26), bodyMat);
+  torsoMesh.position.set(0, 0.33, 0);
+  torsoGroup.add(torsoMesh);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 0.76, 0);
+  torsoGroup.add(headGroup);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.17, 22, 22), headMat);
+  headMesh.position.set(0, 0.08, 0);
+  headGroup.add(headMesh);
+
+  function createArm(sideSign) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(sideSign * 0.33, 0.58, 0);
+    torsoGroup.add(shoulder);
+
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.34, 8, 12), accentMat);
+    upperArm.position.set(0, -0.21, 0);
+    shoulder.add(upperArm);
+
+    const elbow = new THREE.Group();
+    elbow.position.set(0, -0.42, 0);
+    shoulder.add(elbow);
+
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.32, 8, 12), bodyMat);
+    forearm.position.set(0, -0.19, 0);
+    elbow.add(forearm);
+
+    return { shoulder, elbow };
+  }
+
+  function createLeg(sideSign) {
+    const hip = new THREE.Group();
+    hip.position.set(sideSign * 0.15, 0, 0.02);
+    pelvis.add(hip);
+
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.4, 8, 12), bodyMat);
+    thigh.position.set(0, -0.05, 0.21);
+    thigh.rotation.x = Math.PI / 2.2;
+    hip.add(thigh);
+
+    const knee = new THREE.Group();
+    knee.position.set(0, -0.12, 0.42);
+    hip.add(knee);
+
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.44, 8, 12), accentMat);
+    shin.position.set(0, -0.25, 0);
+    knee.add(shin);
+
+    return { hip, knee };
+  }
+
+  const leftArm = createArm(-1);
+  const rightArm = createArm(1);
+  const leftLeg = createLeg(-1);
+  const rightLeg = createLeg(1);
+
+  let demoRunning = false;
+  let demoExId = "ex1";
+
+  function resizeDemo3D() {
+    if (!stageEl || stageEl.clientWidth === 0 || stageEl.clientHeight === 0) return;
+    camera3D.aspect = stageEl.clientWidth / stageEl.clientHeight;
+    camera3D.updateProjectionMatrix();
+    renderer3D.setSize(stageEl.clientWidth, stageEl.clientHeight);
+  }
+
+  window.setDemo3DActive = function(active, exId) {
+    demoRunning = Boolean(active);
+    demoExId = exId || "ex1";
+    if (demoRunning) {
+      resizeDemo3D();
+      const needsFar = (demoExId === "ex3" || demoExId === "ex4" || demoExId === "ex9");
+      camera3D.position.set(0, needsFar ? 1.15 : 1.38, needsFar ? 3.85 : 3.05);
+      camera3D.lookAt(0, needsFar ? 0.92 : 1.12, 0);
+    }
+  };
+
+  window.addEventListener("resize", resizeDemo3D);
+
+  function animate3DDemo() {
+    requestAnimationFrame(animate3DDemo);
+    if (!demoRunning) return;
+
+    rootGroup.position.set(0, 0.56, 0);
+    pelvis.rotation.set(0, 0, 0);
+    torsoGroup.rotation.set(0, 0, 0);
+    headGroup.rotation.set(0, 0, 0);
+    leftArm.shoulder.rotation.set(0, 0, 0.12);
+    rightArm.shoulder.rotation.set(0, 0, -0.12);
+    leftArm.elbow.rotation.set(-0.25, 0, 0);
+    rightArm.elbow.rotation.set(-0.25, 0, 0);
+    leftLeg.hip.rotation.set(0, 0, 0);
+    rightLeg.hip.rotation.set(0, 0, 0);
+    leftLeg.knee.rotation.set(0, 0, 0);
+    rightLeg.knee.rotation.set(0, 0, 0);
+
+    const s = Math.sin(performance.now() / 540);
+    const p = (s + 1) / 2;
+
+    if (demoExId === "ex1") {
+      const lift = p * 2.4;
+      leftArm.shoulder.rotation.set(-lift * 0.4, 0, 0.15 + lift * 0.45);
+      rightArm.shoulder.rotation.set(-lift * 0.4, 0, -0.15 - lift * 0.45);
+    } else if (demoExId === "ex2") {
+      leftArm.shoulder.rotation.set(0, 0, 0.35 + p * 0.75);
+      rightArm.shoulder.rotation.set(0, 0, -0.35 - p * 0.75);
+      leftArm.elbow.rotation.set(0, 0, -0.6);
+      rightArm.elbow.rotation.set(0, 0, 0.6);
+      torsoGroup.rotation.x = -p * 0.12;
+    } else if (demoExId === "ex3") {
+      leftLeg.hip.rotation.x = -Math.max(0, s) * 0.78;
+      rightLeg.hip.rotation.x = -Math.max(0, -s) * 0.78;
+    } else if (demoExId === "ex4") {
+      leftLeg.knee.rotation.x = -Math.max(0, s) * 0.88;
+      rightLeg.knee.rotation.x = -Math.max(0, -s) * 0.88;
+    } else if (demoExId === "ex5") {
+      torsoGroup.rotation.z = -s * 0.25;
+      const rightLift = Math.max(0, s) * 1.9;
+      const leftLift = Math.max(0, -s) * 1.9;
+      rightArm.shoulder.rotation.z = -0.12 - rightLift;
+      leftArm.shoulder.rotation.z = 0.12 + leftLift;
+    } else if (demoExId === "ex6") {
+      const push = p * 1.15;
+      leftArm.shoulder.rotation.x = -push;
+      rightArm.shoulder.rotation.x = -push;
+      leftArm.elbow.rotation.x = -0.3;
+      rightArm.elbow.rotation.x = -0.3;
+    } else if (demoExId === "ex7") {
+      headGroup.rotation.z = s * 0.45;
+    } else if (demoExId === "ex8") {
+      torsoGroup.rotation.y = s * 0.48;
+      leftArm.elbow.rotation.x = -1.1;
+      rightArm.elbow.rotation.x = -1.1;
+    } else if (demoExId === "ex9") {
+      const stand = p;
+      rootGroup.position.y = 0.56 + stand * 0.38;
+      leftLeg.hip.rotation.x = (1 - stand) * -0.35;
+      rightLeg.hip.rotation.x = (1 - stand) * -0.35;
+      leftLeg.knee.rotation.x = (1 - stand) * 0.45;
+      rightLeg.knee.rotation.x = (1 - stand) * 0.45;
+    } else if (demoExId === "ex10") {
+      const ang = p * Math.PI;
+      leftArm.shoulder.rotation.z = Math.sin(ang) * 2.2;
+      leftArm.shoulder.rotation.x = -Math.cos(ang) * 0.6;
+      rightArm.shoulder.rotation.z = -Math.sin(ang) * 2.2;
+      rightArm.shoulder.rotation.x = -Math.cos(ang) * 0.6;
+    }
+
+    renderer3D.render(scene, camera3D);
+  }
+  animate3DDemo();
+</script>
+</body>
+</html>
