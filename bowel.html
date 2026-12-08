@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>長者排便與血壓健康分析</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background-color: #f3f6f4;
+      color: #1f2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .choice-btn {
+      transition: all 0.15s ease;
+    }
+    .choice-btn.active {
+      border-color: #0d9488;
+      background-color: #f0fdfa;
+      box-shadow: 0 0 0 2px #0d9488;
+    }
+    .choice-btn.danger-active {
+      border-color: #dc2626;
+      background-color: #fef2f2;
+      box-shadow: 0 0 0 2px #dc2626;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="pb-16">
+
+  <!-- 頂部標題欄 -->
+  <header class="bg-teal-700 text-white px-4 py-4 shadow-md sticky top-0 z-20">
+    <div class="max-w-xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide">長者排便與血壓分析</h1>
+        <p class="text-xs text-teal-100 mt-0.5">家人快速記錄・智能交叉風險提示</p>
+      </div>
+      <div class="text-right">
+        <span id="todayDateBadge" class="inline-block bg-teal-800 text-teal-100 text-xs px-2.5 py-1 rounded-full font-medium"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- 1. 即時健康綜合分析卡片 -->
+    <section id="analysisCard" class="bg-white rounded-2xl p-4 shadow-sm border-l-8 border-teal-500">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="riskBadge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-800">
+            狀態良好
+          </span>
+          <h2 id="analysisHeadline" class="text-lg font-bold text-gray-900 mt-2">
+            暫未有今日異常警示
+          </h2>
+        </div>
+        <button onclick="copyCaregiverReport()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5">
+          <span>📋 複製報告</span>
+        </button>
+      </div>
+      <div id="analysisDetails" class="mt-3 text-sm text-gray-700 space-y-2 leading-relaxed">
+        <p>請在下方記錄長輩今日嘅血壓或排便情況，系統會自動結合兩者分析並提供照顧建議。</p>
+      </div>
+    </section>
+
+    <!-- 2. 血壓與脈搏記錄區（家人手動輸入） -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+          <span class="text-xl">🩺</span> 血壓與脈搏（家人輸入）
+        </h2>
+        <select id="bpPeriod" class="text-sm bg-gray-100 border border-gray-200 rounded-lg px-2.5 py-1.5 font-medium text-gray-700">
+          <option value="朝早起床">🌅 朝早起床</option>
+          <option value="午間休息">☀️ 午間休息</option>
+          <option value="傍晚飯前">🌇 傍晚飯前</option>
+          <option value="睡前測量">🌙 睡前測量</option>
+          <option value="不適時量度">⚠️ 頭暈/不適時</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-2.5 text-center">
+          <label for="sysInput" class="block text-xs font-bold text-rose-800">上壓 (收縮壓)</label>
+          <input id="sysInput" type="number" inputmode="numeric" placeholder="125"
+            class="w-full text-center text-2xl font-extrabold text-gray-900 bg-white border border-rose-200 rounded-lg py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-rose-400" />
+          <span class="text-[11px] text-gray-500">mmHg</span>
+        </div>
+
+        <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-2.5 text-center">
+          <label for="diaInput" class="block text-xs font-bold text-blue-800">下壓 (舒張壓)</label>
+          <input id="diaInput" type="number" inputmode="numeric" placeholder="78"
+            class="w-full text-center text-2xl font-extrabold text-gray-900 bg-white border border-blue-200 rounded-lg py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          <span class="text-[11px] text-gray-500">mmHg</span>
+        </div>
+
+        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-2.5 text-center">
+          <label for="pulseInput" class="block text-xs font-bold text-amber-800">脈搏 (心跳)</label>
+          <input id="pulseInput" type="number" inputmode="numeric" placeholder="72"
+            class="w-full text-center text-2xl font-extrabold text-gray-900 bg-white border border-amber-200 rounded-lg py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <span class="text-[11px] text-gray-500">次/分鐘</span>
+        </div>
+      </div>
+
+      <!-- 即時血壓預覽條 -->
+      <div id="bpLivePreview" class="mt-3 text-xs font-medium text-gray-500 bg-gray-50 rounded-lg px-3 py-2 flex items-center justify-between">
+        <span>輸入數值後自動顯示血壓分級</span>
+        <span id="bpLevelTag" class="font-bold"></span>
+      </div>
+
+      <button onclick="saveBpRecord()" class="mt-3 w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-base py-3 rounded-xl shadow-sm">
+        ＋ 儲存今次血壓記錄
+      </button>
+    </section>
+
+    <!-- 3. 排便情況分析打卡區（無需拍照） -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+          <span class="text-xl">🚽</span> 排便情況快速記錄
+        </h2>
+        <span class="text-xs text-gray-400">一撳即記・無需影相</span>
+      </div>
+
+      <!-- 3.1 大便形狀（簡化布里斯托分類） -->
+      <div>
+        <label class="block text-sm font-bold text-gray-700 mb-2">1. 今次大便形狀係點？</label>
+        <div class="grid grid-cols-2 gap-2.5" id="stoolTypeGroup">
+          <button type="button" onclick="selectStoolType('hard', this)" class="choice-btn border border-gray-200 rounded-xl p-3 text-left">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🪨</span>
+              <div>
+                <div class="font-bold text-gray-900 text-sm">偏硬 / 一粒粒</div>
+                <div class="text-xs text-gray-500">第1-2型・缺水/缺纖維</div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" onclick="selectStoolType('normal', this)" class="choice-btn active border border-gray-200 rounded-xl p-3 text-left">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🍌</span>
+              <div>
+                <div class="font-bold text-gray-900 text-sm">香蕉狀 / 暢順</div>
+                <div class="text-xs text-teal-700">第3-4型・最理想狀態</div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" onclick="selectStoolType('soft', this)" class="choice-btn border border-gray-200 rounded-xl p-3 text-left">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🍦</span>
+              <div>
+                <div class="font-bold text-gray-900 text-sm">偏軟 / 糊狀</div>
+                <div class="text-xs text-gray-500">第5-6型・輕微腸胃敏感</div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" onclick="selectStoolType('watery', this)" class="choice-btn border border-gray-200 rounded-xl p-3 text-left">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">💧</span>
+              <div>
+                <div class="font-bold text-gray-900 text-sm">水狀 / 腹瀉</div>
+                <div class="text-xs text-red-600">第7型・慎防脫水</div>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- 今日未有排便快捷選項 -->
+        <button type="button" onclick="selectStoolType('none', this)" id="noStoolBtn" class="choice-btn mt-2 w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm font-bold text-gray-700 flex items-center justify-center gap-2">
+          <span>⏳ 今日暫時未有排便（記錄觀察）</span>
+        </button>
+      </div>
+
+      <!-- 3.2 排便費力程度（與血壓高度相關） -->
+      <div id="effortSection">
+        <label class="block text-sm font-bold text-gray-700 mb-2">2. 排便順暢度（有冇用力谷？）</label>
+        <div class="grid grid-cols-3 gap-2" id="effortGroup">
+          <button type="button" onclick="selectEffort('easy', this)" class="choice-btn active border border-gray-200 rounded-xl py-2.5 px-2 text-center text-sm font-bold">
+            🟢 輕鬆順暢
+          </button>
+          <button type="button" onclick="selectEffort('moderate', this)" class="choice-btn border border-gray-200 rounded-xl py-2.5 px-2 text-center text-sm font-bold">
+            🟡 有少少費力
+          </button>
+          <button type="button" onclick="selectEffort('hard_strain', this)" class="choice-btn border border-gray-200 rounded-xl py-2.5 px-2 text-center text-sm font-bold">
+            🔴 好辛苦/谷好耐
+          </button>
+        </div>
+      </div>
+
+      <!-- 3.3 顏色異常警示（平時預設正常） -->
+      <div id="colorSection">
+        <label class="block text-sm font-bold text-gray-700 mb-2">3. 顏色有冇異常？（正常啡黃唔使改）</label>
+        <div class="grid grid-cols-2 gap-2" id="colorGroup">
+          <button type="button" onclick="selectColor('normal', this)" class="choice-btn active border border-gray-200 rounded-xl py-2 px-3 text-left text-sm font-bold">
+            🟤 正常啡黃色
+          </button>
+          <button type="button" onclick="selectColor('black', this)" class="choice-btn border border-gray-200 rounded-xl py-2 px-3 text-left text-sm font-bold text-gray-800">
+            ⚫ 黑色 / 柏油狀
+          </button>
+          <button type="button" onclick="selectColor('red', this)" class="choice-btn border border-gray-200 rounded-xl py-2 px-3 text-left text-sm font-bold text-red-700">
+            🔴 帶血 / 鮮紅色
+          </button>
+          <button type="button" onclick="selectColor('pale', this)" class="choice-btn border border-gray-200 rounded-xl py-2 px-3 text-left text-sm font-bold text-gray-600">
+            ⚪ 灰白色 / 陶土色
+          </button>
+        </div>
+      </div>
+
+      <!-- 補充備註（可選） -->
+      <div>
+        <input id="bowelNote" type="text" placeholder="備註（可留空，例如：食咗火龍果、朝早飲咗兩杯暖水...）"
+          class="w-full text-sm bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-400" />
+      </div>
+
+      <button onclick="saveBowelRecord()" class="w-full bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-bold text-base py-3 rounded-xl shadow-sm">
+        ＋ 儲存排便分析記錄
+      </button>
+    </section>
+
+    <!-- 4. 近 7 日趨勢與歷史紀錄 -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-gray-800">📊 近期記錄明細</h2>
+        <div class="flex gap-2">
+          <button onclick="exportJsonData()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-2.5 py-1.5 rounded-lg">
+            匯出備份
+          </button>
+          <button onclick="clearAllData()" class="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-semibold px-2.5 py-1.5 rounded-lg">
+            清空
+          </button>
+        </div>
+      </div>
+
+      <!-- 統計摘要小方塊 -->
+      <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+        <div class="bg-gray-50 rounded-xl p-2.5">
+          <div class="text-xs text-gray-500">平均上壓/下壓</div>
+          <div id="avgBpStat" class="text-base font-extrabold text-gray-900 mt-0.5">-- / --</div>
+        </div>
+        <div class="bg-gray-50 rounded-xl p-2.5">
+          <div class="text-xs text-gray-500">距離上次排便</div>
+          <div id="daysSinceStoolStat" class="text-base font-extrabold text-teal-700 mt-0.5">尚無記錄</div>
+        </div>
+        <div class="bg-gray-50 rounded-xl p-2.5">
+          <div class="text-xs text-gray-500">近7日暢順率</div>
+          <div id="smoothRateStat" class="text-base font-extrabold text-emerald-700 mt-0.5">--%</div>
+        </div>
+      </div>
+
+      <div id="historyList" class="space-y-2.5 max-h-96 overflow-y-auto">
+        <!-- 動態渲染歷史紀錄 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast 提示框 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'elder_bowel_bp_records_v1';
+
+    let state = {
+      stoolType: 'normal',
+      effort: 'easy',
+      color: 'normal',
+      records: []
+    };
+
+    const STOOL_LABELS = {
+      hard: { icon: '🪨', name: '偏硬 / 一粒粒', short: '偏硬' },
+      normal: { icon: '🍌', name: '香蕉狀 / 暢順', short: '暢順成形' },
+      soft: { icon: '🍦', name: '偏軟 / 糊狀', short: '偏軟糊狀' },
+      watery: { icon: '💧', name: '水狀 / 腹瀉', short: '水狀腹瀉' },
+      none: { icon: '⏳', name: '今日未有排便', short: '未排便' }
+    };
+
+    const EFFORT_LABELS = {
+      easy: '輕鬆順暢',
+      moderate: '有少少費力',
+      hard_strain: '好辛苦/用力谷'
+    };
+
+    const COLOR_LABELS = {
+      normal: '正常啡黃',
+      black: '黑色/柏油狀',
+      red: '帶血/紅色',
+      pale: '灰白色'
+    };
+
+    function init() {
+      const now = new Date();
+      const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+      document.getElementById('todayDateBadge').textContent =
+        `${now.getMonth() + 1}月${now.getDate()}日 (週${weekDays[now.getDay()]})`;
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state.records = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error('讀取紀錄失敗', e);
+      }
+
+      ['sysInput', 'diaInput', 'pulseInput'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateBpLivePreview);
+      });
+
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2400);
+    }
+
+    function classifyBp(sys, dia) {
+      if (sys >= 160 || dia >= 100) {
+        return { level: 'danger', label: '🔴 血壓明顯偏高（需密切留意）', colorClass: 'text-red-700' };
+      }
+      if (sys >= 140 || dia >= 90) {
+        return { level: 'high', label: '🟠 高血壓警戒線（建議休息15分鐘再量）', colorClass: 'text-orange-700' };
+      }
+      if (sys >= 130 || dia >= 80) {
+        return { level: 'elevated', label: '🟡 略高於理想值（注意清淡飲食）', colorClass: 'text-amber-700' };
+      }
+      if (sys < 90 || dia < 60) {
+        return { level: 'low', label: '🔵 血壓偏低（慎防起身頭暈跌倒）', colorClass: 'text-blue-700' };
+      }
+      return { level: 'normal', label: '🟢 血壓正常理想', colorClass: 'text-emerald-700' };
+    }
+
+    function updateBpLivePreview() {
+      const sys = parseInt(document.getElementById('sysInput').value, 10);
+      const dia = parseInt(document.getElementById('diaInput').value, 10);
+      const preview = document.getElementById('bpLivePreview');
+      const tag = document.getElementById('bpLevelTag');
+
+      if (!sys || !dia) {
+        preview.firstElementChild.textContent = '輸入數值後自動顯示血壓分級';
+        tag.textContent = '';
+        return;
+      }
+      const res = classifyBp(sys, dia);
+      preview.firstElementChild.textContent = `讀數：${sys} / ${dia} mmHg`;
+      tag.textContent = res.label;
+      tag.className = `font-bold ${res.colorClass}`;
+    }
+
+    function selectStoolType(type, btn) {
+      state.stoolType = type;
+      document.querySelectorAll('#stoolTypeGroup .choice-btn, #noStoolBtn').forEach(b => {
+        b.classList.remove('active', 'danger-active');
+      });
+      btn.classList.add(type === 'watery' ? 'danger-active' : 'active');
+
+      const hideDetails = type === 'none';
+      document.getElementById('effortSection').style.display = hideDetails ? 'none' : 'block';
+      document.getElementById('colorSection').style.display = hideDetails ? 'none' : 'block';
+    }
+
+    function selectEffort(effort, btn) {
+      state.effort = effort;
+      document.querySelectorAll('#effortGroup .choice-btn').forEach(b => {
+        b.classList.remove('active', 'danger-active');
+      });
+      btn.classList.add(effort === 'hard_strain' ? 'danger-active' : 'active');
+    }
+
+    function selectColor(color, btn) {
+      state.color = color;
+      document.querySelectorAll('#colorGroup .choice-btn').forEach(b => {
+        b.classList.remove('active', 'danger-active');
+      });
+      btn.classList.add(color !== 'normal' ? 'danger-active' : 'active');
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+    }
+
+    function saveBpRecord() {
+      const sys = parseInt(document.getElementById('sysInput').value, 10);
+      const dia = parseInt(document.getElementById('diaInput').value, 10);
+      const pulse = parseInt(document.getElementById('pulseInput').value, 10) || null;
+      const period = document.getElementById('bpPeriod').value;
+
+      if (!sys || !dia || sys < 50 || sys > 260 || dia < 30 || dia > 160) {
+        showToast('⚠️ 請輸入有效嘅上壓同下壓數值');
+        return;
+      }
+
+      state.records.unshift({
+        id: Date.now(),
+        type: 'bp',
+        timestamp: new Date().toISOString(),
+        period,
+        sys,
+        dia,
+        pulse
+      });
+
+      saveRecords();
+      document.getElementById('sysInput').value = '';
+      document.getElementById('diaInput').value = '';
+      document.getElementById('pulseInput').value = '';
+      updateBpLivePreview();
+      renderAll();
+      showToast('✅ 已儲存血壓記錄');
+    }
+
+    function saveBowelRecord() {
+      const note = document.getElementById('bowelNote').value.trim();
+      state.records.unshift({
+        id: Date.now(),
+        type: 'bowel',
+        timestamp: new Date().toISOString(),
+        stoolType: state.stoolType,
+        effort: state.stoolType === 'none' ? null : state.effort,
+        color: state.stoolType === 'none' ? null : state.color,
+        note
+      });
+
+      saveRecords();
+      document.getElementById('bowelNote').value = '';
+      renderAll();
+      showToast('✅ 已儲存排便分析記錄');
+    }
+
+    function deleteRecord(id) {
+      state.records = state.records.filter(r => r.id !== id);
+      saveRecords();
+      renderAll();
+      showToast('🗑️ 已刪除該筆記錄');
+    }
+
+    function clearAllData() {
+      if (!confirm('確定要清空所有血壓同排便記錄嗎？建議先按「匯出備份」。')) return;
+      state.records = [];
+      saveRecords();
+      renderAll();
+      showToast('已清空所有記錄');
+    }
+
+    function formatTime(isoStr) {
+      const d = new Date(isoStr);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // 核心：排便 + 血壓交叉分析引擎
+    function generateHealthAnalysis() {
+      const bpRecords = state.records.filter(r => r.type === 'bp');
+      const bowelRecords = state.records.filter(r => r.type === 'bowel');
+      const actualStools = bowelRecords.filter(r => r.stoolType !== 'none');
+
+      const latestBp = bpRecords[0] || null;
+      const latestBowel = bowelRecords[0] || null;
+
+      let riskLevel = 'normal'; // normal | warning | danger
+      let headline = '暫未有今日異常警示';
+      let tips = [];
+
+      // 1. 檢查大便顏色紅旗警示
+      if (latestBowel && latestBowel.color && latestBowel.color !== 'normal') {
+        riskLevel = 'danger';
+        headline = `🚨 發現大便顏色異常（${COLOR_LABELS[latestBowel.color]}）`;
+        tips.push(`• <strong>即時醫療建議</strong>：出現「${COLOR_LABELS[latestBowel.color]}」可能涉及消化道出血或肝膽問題，請保留相關紀錄並<strong>盡快安排醫生檢查</strong>。`);
+      }
+
+      // 2. 計算距離上次真正排便天數
+      let daysSinceLastStool = null;
+      if (actualStools.length > 0) {
+        const diffMs = Date.now() - new Date(actualStools[0].timestamp).getTime();
+        daysSinceLastStool = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      }
+
+      // 3. 交叉分析：血壓 + 排便費力/便秘
+      const bpHigh = latestBp && (latestBp.sys >= 140 || latestBp.dia >= 90);
+      const bpVeryHigh = latestBp && (latestBp.sys >= 160 || latestBp.dia >= 100);
+      const bpLow = latestBp && (latestBp.sys < 90 || latestBp.dia < 60);
+
+      const isStraining = latestBowel && latestBowel.effort === 'hard_strain';
+      const isHardOrNoStool = (latestBowel && (latestBowel.stoolType === 'hard' || latestBowel.stoolType === 'none')) ||
+                              (daysSinceLastStool !== null && daysSinceLastStool >= 2);
+      const isWatery = latestBowel && latestBowel.stoolType === 'watery';
+
+      if (bpVeryHigh) {
+        riskLevel = 'danger';
+        if (!headline.startsWith('🚨')) {
+          headline = `🚨 血壓明顯偏高（${latestBp.sys}/${latestBp.dia} mmHg）`;
+        }
+        tips.push(`• <strong>血壓警戒</strong>：最近一次血壓達 <strong>${latestBp.sys}/${latestBp.dia}</strong>，請讓長者靜坐休息 15 分鐘後覆量；如有頭暈、胸悶或頭痛請即求醫。`);
+      } else if (bpHigh) {
+        if (riskLevel === 'normal') riskLevel = 'warning';
+        if (headline === '暫未有今日異常警示') {
+          headline = `⚠️ 血壓略為偏高（${latestBp.sys}/${latestBp.dia} mmHg）`;
+        }
+      }
+
+      // 關鍵交叉場景 A：高血壓 + 排便用力/便秘
+      if ((bpHigh || bpVeryHigh) && (isStraining || isHardOrNoStool)) {
+        riskLevel = 'danger';
+        headline = '🚨 高血壓＋排便費力/便秘雙重風險';
+        tips.push(`• <strong>防血壓飆升提醒</strong>：長輩血壓偏高兼排便${isStraining ? '好費力' : '偏硬/未通'}，<strong>切勿喺廁所閉氣用力谷便</strong>（容易誘發心腦血管風險）。建議如廁時腳底墊一張矮凳（模擬蹲姿）幫助順暢，必要時諮詢醫生配溫和軟便劑。`);
+      } else if (isStraining) {
+        if (riskLevel === 'normal') riskLevel = 'warning';
+        if (headline === '暫未有今日異常警示') headline = '⚠️ 排便較費力，留意血壓波動';
+        tips.push(`• <strong>順暢度建議</strong>：今次排便較辛苦，用力谷便會令血壓短暫上升。今日建議分次飲夠 6–8 杯暖水，午晚餐加一份高纖蔬果（如西蘭花、木瓜、奇異果）。`);
+      }
+
+      // 關鍵交叉場景 B：水狀腹瀉 + 血壓偏低（脫水風險）
+      if (isWatery) {
+        riskLevel = bpLow ? 'danger' : (riskLevel === 'normal' ? 'warning' : riskLevel);
+        headline = bpLow ? '🚨 腹瀉兼血壓偏低（慎防脫水頭暈）' : '⚠️ 出現水狀腹瀉，需重點補水';
+        tips.push(`• <strong>防脫水護理</strong>：腹瀉會令身體流失水分同電解質，${bpLow ? `加上血壓偏低（${latestBp.sys}/${latestBp.dia}），起身行路要防頭暈跌倒。` : ''}建議少量多次飲暖水或口服補液鹽，飲食暫轉白粥、蒸水蛋，避開油膩及奶類。`);
+      } else if (isHardOrNoStool) {
+        if (riskLevel === 'normal') riskLevel = 'warning';
+        if (headline === '暫未有今日異常警示') {
+          headline = daysSinceLastStool >= 2
+            ? `⚠️ 已連續 ${daysSinceLastStool} 日未有排便`
+            : '⚠️ 大便偏硬 / 今日未排便';
+        }
+        tips.push(`• <strong>腸道推動建議</strong>：大便偏乾硬通常同飲水不足或活動量少有關。建議朝早起床先飲一杯溫開水，飯後散步或做 10 分鐘坐姿抬腿/轉腰運動刺激腸蠕動。`);
+      }
+
+      // 如果一切正常
+      if (tips.length === 0) {
+        if (latestBp || latestBowel) {
+          headline = '🟢 血壓與排便狀態穩定良好';
+          tips.push(`• ${latestBp ? `最新血壓 <strong>${latestBp.sys}/${latestBp.dia} mmHg</strong>（理想範圍）；` : ''}${latestBowel ? `排便狀態為「${STOOL_LABELS[latestBowel.stoolType].short}」。` : ''}繼續保持定時飲水、清淡飲食同每日適量活動！`);
+        } else {
+          tips.push('• 請在下方記錄長輩今日嘅血壓或排便情況，系統會自動結合兩者分析並提供照顧建議。');
+        }
+      }
+
+      return { riskLevel, headline, tips, daysSinceLastStool };
+    }
+
+    function renderAll() {
+      // 1. 渲染分析卡片
+      const analysis = generateHealthAnalysis();
+      const card = document.getElementById('analysisCard');
+      const badge = document.getElementById('riskBadge');
+      const headlineEl = document.getElementById('analysisHeadline');
+      const detailsEl = document.getElementById('analysisDetails');
+
+      card.classList.remove('border-teal-500', 'border-amber-500', 'border-red-600');
+      badge.classList.remove('bg-teal-100', 'text-teal-800', 'bg-amber-100', 'text-amber-800', 'bg-red-100', 'text-red-800');
+
+      if (analysis.riskLevel === 'danger') {
+        card.classList.add('border-red-600');
+        badge.classList.add('bg-red-100', 'text-red-800');
+        badge.textContent = '重點警示';
+      } else if (analysis.riskLevel === 'warning') {
+        card.classList.add('border-amber-500');
+        badge.classList.add('bg-amber-100', 'text-amber-800');
+        badge.textContent = '需要留意';
+      } else {
+        card.classList.add('border-teal-500');
+        badge.classList.add('bg-teal-100', 'text-teal-800');
+        badge.textContent = '狀態良好';
+      }
+
+      headlineEl.textContent = analysis.headline;
+      detailsEl.innerHTML = analysis.tips.map(t => `<p>${t}</p>`).join('');
+
+      // 2. 渲染統計數字
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const recentBps = state.records.filter(r => r.type === 'bp' && new Date(r.timestamp).getTime() >= sevenDaysAgo);
+      if (recentBps.length > 0) {
+        const avgSys = Math.round(recentBps.reduce((s, r) => s + r.sys, 0) / recentBps.length);
+        const avgDia = Math.round(recentBps.reduce((s, r) => s + r.dia, 0) / recentBps.length);
+        document.getElementById('avgBpStat').textContent = `${avgSys} / ${avgDia}`;
+      } else {
+        document.getElementById('avgBpStat').textContent = '-- / --';
+      }
+
+      const daysStat = document.getElementById('daysSinceStoolStat');
+      if (analysis.daysSinceLastStool === null) {
+        daysStat.textContent = '尚無記錄';
+        daysStat.className = 'text-base font-extrabold text-gray-500 mt-0.5';
+      } else if (analysis.daysSinceLastStool === 0) {
+        daysStat.textContent = '今日已排便';
+        daysStat.className = 'text-base font-extrabold text-emerald-700 mt-0.5';
+      } else {
+        daysStat.textContent = `${analysis.daysSinceLastStool} 日前`;
+        daysStat.className = `text-base font-extrabold mt-0.5 ${analysis.daysSinceLastStool >= 2 ? 'text-red-600' : 'text-amber-600'}`;
+      }
+
+      const recentActualStools = state.records.filter(r =>
+        r.type === 'bowel' && r.stoolType !== 'none' && new Date(r.timestamp).getTime() >= sevenDaysAgo
+      );
+      if (recentActualStools.length > 0) {
+        const smoothCount = recentActualStools.filter(r => r.stoolType === 'normal' && r.effort === 'easy').length;
+        const rate = Math.round((smoothCount / recentActualStools.length) * 100);
+        document.getElementById('smoothRateStat').textContent = `${rate}%`;
+      } else {
+        document.getElementById('smoothRateStat').textContent = '--%';
+      }
+
+      // 3. 渲染歷史列表
+      const listEl = document.getElementById('historyList');
+      if (state.records.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-sm text-gray-400 py-6">暫未有記錄，請在上方輸入血壓或排便狀況</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.records.slice(0, 30).map(r => {
+        if (r.type === 'bp') {
+          const cls = classifyBp(r.sys, r.dia);
+          return `
+            <div class="flex items-center justify-between bg-gray-50 rounded-xl p-3 border border-gray-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">🩺 血壓</span>
+                  <span class="text-xs text-gray-500">${formatTime(r.timestamp)} · ${r.period}</span>
+                </div>
+                <div class="mt-1 font-extrabold text-gray-900 text-base">
+                  ${r.sys} / ${r.dia} <span class="text-xs font-normal text-gray-500">mmHg</span>
+                  ${r.pulse ? `<span class="ml-2 text-sm font-bold text-amber-700">💓 ${r.pulse}</span>` : ''}
+                </div>
+                <div class="text-xs font-semibold ${cls.colorClass} mt-0.5">${cls.label}</div>
+              </div>
+              <button onclick="deleteRecord(${r.id})" class="text-gray-400 hover:text-red-500 p-2 text-sm" title="刪除">✕</button>
+            </div>
+          `;
+        } else {
+          const info = STOOL_LABELS[r.stoolType];
+          const colorAlert = r.color && r.color !== 'normal'
+            ? `<span class="ml-1.5 text-xs font-bold bg-red-100 text-red-700 px-1.5 py-0.5 rounded">⚠️ ${COLOR_LABELS[r.color]}</span>`
+            : '';
+          return `
+            <div class="flex items-center justify-between bg-gray-50 rounded-xl p-3 border border-gray-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">🚽 排便</span>
+                  <span class="text-xs text-gray-500">${formatTime(r.timestamp)}</span>
+                </div>
+                <div class="mt-1 font-bold text-gray-900 text-sm">
+                  ${info.icon} ${info.name}
+                  ${r.effort ? `<span class="text-xs font-medium text-gray-600 ml-1">(${EFFORT_LABELS[r.effort]})</span>` : ''}
+                  ${colorAlert}
+                </div>
+                ${r.note ? `<div class="text-xs text-gray-500 mt-0.5">備註：${r.note}</div>` : ''}
+              </div>
+              <button onclick="deleteRecord(${r.id})" class="text-gray-400 hover:text-red-500 p-2 text-sm" title="刪除">✕</button>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    // 生成給家人/照顧者嘅 WhatsApp 摘要報告
+    function copyCaregiverReport() {
+      const analysis = generateHealthAnalysis();
+      const bpRecords = state.records.filter(r => r.type === 'bp').slice(0, 3);
+      const bowelRecords = state.records.filter(r => r.type === 'bowel').slice(0, 3);
+
+      const nowStr = document.getElementById('todayDateBadge').textContent;
+      let lines = [
+        `📋 【長者血壓與排便護理報告】${nowStr}`,
+        `━━━━━━━━━━━━━━━━`,
+        `🔎 綜合評估：${analysis.headline}`,
+        ``
+      ];
+
+      lines.push(`🩺 最近血壓記錄：`);
+      if (bpRecords.length === 0) {
+        lines.push(`  - 暫無記錄`);
+      } else {
+        bpRecords.forEach(r => {
+          lines.push(`  - ${formatTime(r.timestamp)} (${r.period})：${r.sys}/${r.dia} mmHg${r.pulse ? `，脈搏 ${r.pulse}` : ''}`);
+        });
+      }
+
+      lines.push(``);
+      lines.push(`🚽 最近排便記錄：`);
+      if (bowelRecords.length === 0) {
+        lines.push(`  - 暫無記錄`);
+      } else {
+        bowelRecords.forEach(r => {
+          const info = STOOL_LABELS[r.stoolType];
+          const effortTxt = r.effort ? `｜${EFFORT_LABELS[r.effort]}` : '';
+          const colorTxt = r.color && r.color !== 'normal' ? `｜⚠️顏色：${COLOR_LABELS[r.color]}` : '';
+          lines.push(`  - ${formatTime(r.timestamp)}：${info.short}${effortTxt}${colorTxt}${r.note ? `（${r.note}）` : ''}`);
+        });
+      }
+
+      lines.push(``);
+      lines.push(`💡 照顧建議：`);
+      analysis.tips.forEach(t => {
+        const cleanText = t.replace(/<[^>]+>/g, '').replace(/^•\s*/, '');
+        lines.push(`  • ${cleanText}`);
+      });
+
+      const reportText = lines.join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(reportText).then(() => {
+          showToast('📋 已複製照顧者報告，可直接貼上 WhatsApp！');
+        }).catch(() => fallbackCopy(reportText));
+      } else {
+        fallbackCopy(reportText);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 已複製照顧者報告！');
+    }
+
+    function exportJsonData() {
+      const blob = new Blob([JSON.stringify(state.records, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `elder_bp_bowel_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    init();
+  </script>
+</body>
+</html>

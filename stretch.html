@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>職人復健拉筋教練（圖解動作＋3D與MediaPipe同步版）</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --accent: #0d9488;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    header h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mini-btn {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:active { transform: scale(0.97); }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    .big-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+      color: var(--primary);
+      text-align: center;
+    }
+    .sub-guide {
+      font-size: 18px;
+      color: #334155;
+      text-align: center;
+      margin: 0 0 14px 0;
+    }
+
+    .mega-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 68px;
+      padding: 14px 16px;
+      font-size: 21px;
+      font-weight: 800;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      margin-top: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .mega-btn:active { transform: scale(0.98); }
+    .btn-green { background: var(--accent); color: #fff; }
+    .btn-blue { background: var(--primary); color: #fff; }
+    .btn-teal-outline { background: #f0fdfa; color: #0f766e; border: 3px solid #0d9488; }
+    .btn-amber { background: var(--warn); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-gray { background: #e2e8f0; color: #1e293b; box-shadow: none; }
+
+    .voice-listen-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      color: #713f12;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .voice-listen-badge.listening {
+      background: #ccfbf1;
+      border-color: #0d9488;
+      color: #115e59;
+      animation: pulseBg 1.4s infinite;
+    }
+    @keyframes pulseBg {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .name-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chip-btn {
+      min-height: 54px;
+      border: 2px solid #7dd3fc;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .chip-btn:active { background: #e0f2fe; transform: scale(0.98); }
+
+    .pain-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .pain-btn {
+      min-height: 84px;
+      padding: 12px 10px;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      background: #fff;
+      font-size: 19px;
+      font-weight: 800;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .pain-btn small {
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .pain-btn:active { transform: scale(0.98); }
+    .pain-btn.selected {
+      border-color: var(--accent);
+      background: #f0fdfa;
+      color: #115e59;
+    }
+    .pain-btn.selected small { color: #0f766e; }
+
+    .step-pill {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .phase-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 800;
+      margin-left: 6px;
+    }
+    .phase-explain { background: #fef3c7; color: #92400e; }
+    .phase-ready   { background: #ffedd5; color: #9a3412; }
+    .phase-active  { background: #ccfbf1; color: #115e59; }
+    .phase-rest    { background: #e0e7ff; color: #3730a3; }
+
+    .voice-cmd-bar {
+      background: #f0fdfa;
+      border: 2px dashed #0d9488;
+      color: #115e59;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .camera-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #0f172a;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid var(--primary);
+    }
+    #webcam, #overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    #demo3d-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(241, 245, 249, 0.97);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+    }
+    #demo3d-overlay.hidden { display: none !important; }
+    .demo3d-top-bar {
+      background: #0f4c81;
+      color: #fff;
+      padding: 12px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    #three-demo-stage {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+    .demo3d-bottom-hint {
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde047;
+      padding: 12px 14px;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .hud-legend {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fde047;
+      border: 2px dashed #facc15;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      z-index: 5;
+      text-align: left;
+      line-height: 1.35;
+    }
+    .hud-counter {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #2dd4bf;
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-size: 28px;
+      font-weight: 900;
+      z-index: 5;
+    }
+    .hud-distance-alert {
+      position: absolute;
+      top: 90px;
+      left: 14px;
+      right: 14px;
+      background: rgba(185, 28, 28, 0.94);
+      color: #fff;
+      border: 3px solid #fde047;
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 19px;
+      font-weight: 900;
+      text-align: center;
+      z-index: 6;
+    }
+    .hud-voice-banner {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      background: rgba(15, 76, 129, 0.94);
+      color: #fff;
+      padding: 13px;
+      border-radius: 16px;
+      font-size: 19px;
+      font-weight: 800;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .feel-btn {
+      width: 100%;
+      min-height: 72px;
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 3px solid #cbd5e1;
+      background: #fff;
+      font-size: 21px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .feel-btn:active { transform: scale(0.98); }
+    .feel-good { border-color: #0d9488; background: #f0fdfa; color: #115e59; }
+    .feel-same { border-color: #d97706; background: #fffbeb; color: #78350f; }
+    .feel-pain { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      margin: 6px 0 14px 0;
+    }
+    .report-box {
+      background: #f0fdfa;
+      border-left: 6px solid var(--accent);
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 18px;
+      white-space: pre-wrap;
+    }
+    .log-row {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 0;
+      font-size: 17px;
+    }
+    .danger-zone {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 2px dashed #fca5a5;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="header-title">💼 職人復健拉筋教練</h1>
+  <div class="header-actions">
+    <button type="button" class="mini-btn" id="btn-lang-toggle" onclick="toggleLanguage()">🌐 EN</button>
+    <button type="button" class="mini-btn" id="btn-repeat" onclick="repeatLastVoice()">🔊 重聽</button>
+    <button type="button" class="mini-btn" id="btn-logs" onclick="openFamilyView()">📊 紀錄</button>
+    <button type="button" class="mini-btn" id="btn-settings" onclick="openSettings()">⚙️</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section id="screen-home">
+    <div id="first-time-name-card" class="card hidden" style="border:3px solid var(--primary);background:#f0f9ff;">
+      <h2 class="big-title" id="onboard-title" style="font-size:24px;">👋 第一次用，點稱呼你呀？</h2>
+      <p class="sub-guide" id="onboard-desc" style="margin-bottom:10px;">我會先同你打招呼再問你，你可以直接講「師傅」、「同事」或者你嘅名，亦可以喺下面點一下：</p>
+
+      <div id="voice-listen-status" class="voice-listen-badge">
+        🎙️ 語音聽緊你講嘢，等我問完你就答得啦
+      </div>
+
+      <button type="button" class="mega-btn btn-blue" id="btn-ask-name-again" style="margin-top:0;margin-bottom:14px;min-height:60px;font-size:20px;" onclick="startVoiceNamePrompt()">
+        🎤 出聲問我一次／重新聽你答
+      </button>
+
+      <div class="name-chips" id="name-chips-box"></div>
+
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input type="text" id="onboarding-name-input" placeholder="或者輸入稱呼，例如：陳師傅、Alex" style="margin:0;flex:1;font-size:19px;min-height:56px;" />
+        <button type="button" class="mega-btn btn-green" id="btn-save-name" style="width:auto;min-width:120px;min-height:56px;margin:0;padding:12px 16px;font-size:20px;" onclick="confirmOnboardingName()">
+          ✅ 記住
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="big-title" id="welcome-heading">開工／收工邊度勞損緊？</h2>
+      <p class="sub-guide" id="home-sub-guide">揀一下最痠痛嘅部位，系統會用圖解同 3D 同步動作幫你減壓：</p>
+
+      <div class="pain-grid" id="pain-grid"></div>
+
+      <button type="button" class="mega-btn btn-green" id="btn-start-today" onclick="startTodaySession()">
+        ▶️ 開始 3 個減壓拉筋動作
+      </button>
+
+      <button type="button" class="mega-btn btn-gray" id="btn-home-help" style="font-size:19px;min-height:56px;" onclick="speakHomeIntro()">
+        🔊 聽語音講解點用
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-coach" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div>
+        <span class="step-pill" id="session-progress">第 1 個動作（共 3 個）</span>
+        <span class="phase-badge phase-explain" id="phase-badge">① 先聽講解</span>
+      </div>
+      <h2 class="big-title" id="coach-title">溫和神經滑動（手臂平舉＋頭部傾斜）</h2>
+      <p class="sub-guide" id="coach-desc">手臂自然平舉、手肘與手腕放鬆微曲，頭部左右交替傾斜滑動神經。</p>
+
+      <div class="voice-cmd-bar" id="voice-cmd-bar">
+        🎙️ 隨時講「唔識做」、「教我」、「help」或「teach me」，即刻播 3D 示範兩次
+      </div>
+
+      <div class="camera-wrap">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+
+        <div id="demo3d-overlay" class="hidden">
+          <div class="demo3d-top-bar">
+            <span id="demo3d-title">🧍 3D 教練示範（同步 MediaPipe 角度）</span>
+            <span id="demo3d-cycle-badge">示範第 1 / 2 次</span>
+          </div>
+          <div id="three-demo-stage"></div>
+          <div class="demo3d-bottom-hint" id="demo3d-hint">3D 動作幅度與 MediaPipe 偵測完全一致，播完兩次繼續</div>
+        </div>
+
+        <div class="hud-legend" id="hud-legend">🟡 黃色虛線：拉筋軌跡<br>🔵 藍線：MediaPipe 偵測</div>
+        <div class="hud-counter" id="hud-count">0 / 6</div>
+        <div id="hud-distance-alert" class="hud-distance-alert hidden">
+          📱 鏡頭睇唔晒需要偵測嘅部位，請調整一下鏡頭位置！
+        </div>
+        <div class="hud-voice-banner" id="hud-guide">正在語音講解動作...</div>
+      </div>
+
+      <button type="button" class="mega-btn btn-teal-outline" id="btn-manual-3d" onclick="requestManual3DDemo(false)">
+        🧍 唔識做？即刻播 3D 教練示範 2 次
+      </button>
+      <button type="button" class="mega-btn btn-blue" id="btn-replay-intro" onclick="replayCurrentExerciseIntro()">
+        🔊 重新講解＋再講「準備、開始」
+      </button>
+      <button type="button" class="mega-btn btn-amber" id="btn-skip-ex" onclick="completeCurrentExercise(true)">
+        ⏭️ 跳去下一個拉筋動作
+      </button>
+      <button type="button" class="mega-btn btn-gray" id="btn-back-home" style="font-size:19px;min-height:56px;" onclick="backToHome()">
+        🏠 返去主畫面
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-feedback" class="hidden">
+    <div class="card" style="text-align:center;">
+      <h2 class="big-title" id="fb-title">🎉 辛苦晒！今日減壓拉筋完成！</h2>
+      <p class="sub-guide" id="fb-desc">點一下你而家手臂、膊頭同頸部感覺點樣，系統會自動記低紀錄：</p>
+
+      <button type="button" class="feel-btn feel-good" id="btn-feel-good" onclick="submitSimpleFeedback(5, 1)">
+        😊 鬆咗好多，麻痺拉扯感減輕！
+      </button>
+      <button type="button" class="feel-btn feel-same" id="btn-feel-same" onclick="submitSimpleFeedback(5, 3)">
+        😐 舒緩咗少少，仲有啲緊
+      </button>
+      <button type="button" class="feel-btn feel-pain" id="btn-feel-pain" onclick="submitSimpleFeedback(6, 6)">
+        😣 仲係好痛／麻痺明顯，想休息
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-family" class="hidden">
+    <div class="card">
+      <h2 id="fam-title" style="margin-top:0;">📊 職人拉筋紀錄與舒緩統計</h2>
+      <button type="button" class="mega-btn btn-blue" id="btn-refresh-report" style="font-size:19px;min-height:56px;" onclick="loadFamilyReport()">
+        🔄 刷新紀錄並生成舒緩摘要
+      </button>
+      <div id="ai-family-summary" class="report-box" style="margin-top:14px;">點擊上方按鈕載入報告...</div>
+      <h3 id="fam-recent-title" style="margin-bottom:8px;">最近拉筋紀錄：</h3>
+      <div id="workout-logs">載入中...</div>
+      <button type="button" class="mega-btn btn-gray" id="btn-fam-back" style="font-size:19px;min-height:56px;" onclick="backToHome()">
+        ⬅️ 返回主畫面
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-settings" class="hidden">
+    <div class="card">
+      <h2 id="cfg-title" style="margin-top:0;">⚙️ 設定與資料管理</h2>
+      <label id="lbl-elder-name">稱呼（留空則下次開啟會重新語音問）：</label>
+      <input type="text" id="cfg-elder-name" placeholder="例如：陳師傅、Alex" />
+
+      <label>Ollama 伺服器網址（選填）：</label>
+      <input type="text" id="cfg-ollama-url" value="http://localhost:11434" />
+
+      <label>Ollama 模型名稱（選填）：</label>
+      <input type="text" id="cfg-ollama-model" value="qwen3-vl:2b" />
+
+      <label>Supabase Project URL（選填，留空則只存本機）：</label>
+      <input type="text" id="cfg-sb-url" placeholder="https://xxxx.supabase.co" />
+
+      <label>Supabase Anon Public Key（選填）：</label>
+      <input type="text" id="cfg-sb-key" placeholder="eyJhbGciOi..." />
+
+      <button type="button" class="mega-btn btn-green" id="btn-save-cfg" style="font-size:19px;min-height:56px;" onclick="saveSettings()">💾 儲存設定</button>
+      <button type="button" class="mega-btn btn-gray" id="btn-cfg-back" style="font-size:19px;min-height:56px;" onclick="backToHome()">返回</button>
+
+      <div class="danger-zone">
+        <p id="cfg-danger-desc" style="font-size:17px;color:#7f1d1d;margin:0 0 8px 0;"><b>重新開始／清除本機舊資料：</b><br>會清除已記住嘅稱呼、本機拉筋紀錄及設定，下次開啟會重新語音問你點稱呼。</p>
+        <button type="button" class="mega-btn btn-danger" id="btn-clear-data" style="font-size:19px;min-height:56px;" onclick="clearAllLocalData()">
+          🗑️ 消除舊資料（重設稱呼與紀錄）
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function safeGetItem(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function safeSetItem(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  function safeRemoveItem(k) {
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
+
+  function detectInitialLang() {
+    const saved = safeGetItem("appLang");
+    if (saved === "zh" || saved === "en") return saved;
+    const navLang = (navigator.language || navigator.userLanguage || "zh-HK").toLowerCase();
+    return navLang.startsWith("zh") ? "zh" : "en";
+  }
+
+  let currentLang = detectInitialLang();
+
+  const UI_TEXT = {
+    zh: {
+      headerTitle: "💼 職人復健拉筋教練",
+      langBtn: "🌐 EN",
+      repeatBtn: "🔊 重聽",
+      logsBtn: "📊 紀錄",
+      onboardTitle: "👋 第一次用，點稱呼你呀？",
+      onboardDesc: "我會先同你打招呼再問你，你可以直接講「師傅」、「同事」或者你嘅名，亦可以喺下面點一下：",
+      listenReady: "🎙️ 語音聽緊你講嘢，等我問完你就答得啦",
+      askAgainBtn: "🎤 出聲問我一次／重新聽你答",
+      chips: ["師傅", "同事", "老細", "師兄"],
+      namePlaceholder: "或者輸入稱呼，例如：陳師傅、Alex",
+      saveNameBtn: "✅ 記住",
+      welcomeDefault: "開工／收工邊度勞損緊？",
+      welcomeWithName: "{name}，今日邊度勞損緊？",
+      homeSubGuide: "揀一下最痠痛嘅部位，系統會用圖解同 3D 同步動作幫你減壓：",
+      painAreas: [
+        { label: "🖐️ 手肘手腕麻痺", sub: "神經滑動＋垂臂減壓", area: "手肘手腕麻痺減壓", voice: "揀咗手肘手腕麻痺減壓練習" },
+        { label: "💻 收下巴＋神經交替", sub: "頸椎減壓＋交替滑動", area: "收下巴頸椎減壓", voice: "揀咗收下巴減壓同溫和神經滑動" },
+        { label: "🦾 腋下胸邊連手臂", sub: "高角度開胸＋側彎拉腋", area: "腋下胸邊手臂拉扯", voice: "揀咗舒緩腋下胸邊連手臂拉扯感" },
+        { label: "⚡ 全套減壓循環", sub: "神經滑動＋垂臂＋開胸", area: "全身減壓循環", voice: "揀咗全套減壓循環練習" }
+      ],
+      startBtn: "▶️ 開始 3 個減壓拉筋動作",
+      preparingBtn: "⏳ 正在編排減壓動作...",
+      homeHelpBtn: "🔊 聽語音講解點用",
+      voiceCmdIdle: "🎙️ 隨時講「唔識做」、「教我」、「help」或「teach me」，即刻播 3D 示範兩次",
+      voiceCmdActive: "🟢 語音指令監聽中：講「唔識做 / 教我 / help / teach me」即播 3D 示範",
+      legendHtml: "🟡 黃色虛線：拉筋軌跡<br>🔵 藍線：MediaPipe 偵測",
+      demoTitle: "🧍 3D 示範（同步 MediaPipe 角度）",
+      demoCycle: "示範第 {n} / 2 次",
+      demoBottomHint: "3D 動作幅度與 MediaPipe 偵測完全一致，播完兩次繼續",
+      manual3DBtn: "🧍 唔識做？即刻播 3D 教練示範 2 次",
+      replayBtn: "🔊 重新講解＋再講「準備、開始」",
+      skipBtn: "⏭️ 跳去下一個拉筋動作",
+      backHomeBtn: "🏠 返去主畫面",
+      fbTitle: "🎉 辛苦晒！今日減壓拉筋完成！",
+      fbDesc: "點一下你而家手臂、膊頭同頸部感覺點樣，系統會自動記低紀錄：",
+      feelGood: "😊 鬆咗好多，麻痺拉扯感減輕！",
+      feelSame: "😐 舒緩咗少少，仲有啲緊",
+      feelPain: "😣 仲係好痛／麻痺明顯，想休息",
+      famTitle: "📊 職人拉筋紀錄與舒緩統計",
+      refreshBtn: "🔄 刷新紀錄並生成舒緩摘要",
+      famRecent: "最近拉筋紀錄：",
+      famBack: "⬅️ 返回主畫面",
+      cfgTitle: "⚙️ 設定與資料管理",
+      lblElderName: "稱呼（留空則下次開啟會重新語音問）：",
+      saveCfgBtn: "💾 儲存設定",
+      cfgBackBtn: "返回",
+      clearDataBtn: "🗑️ 消除舊資料（重設稱呼與紀錄）",
+      defaultFriend: "職人朋友",
+      unitRep: "下",
+      unitHold: "秒"
+    },
+    en: {
+      headerTitle: "💼 Physio Stretch Coach",
+      langBtn: "🌐 中文",
+      repeatBtn: "🔊 Repeat",
+      logsBtn: "📊 Logs",
+      onboardTitle: "👋 Hello! What should I call you?",
+      onboardDesc: "I will greet you first and ask your name. Speak your name directly or tap a button below:",
+      listenReady: "🎙️ Listening for your voice after my greeting...",
+      askAgainBtn: "🎤 Greet & Ask My Name Again",
+      chips: ["Master", "Buddy", "Boss", "Friend"],
+      namePlaceholder: "Or type your name, e.g. Alex, Sam",
+      saveNameBtn: "✅ Save",
+      welcomeDefault: "Where feels strained from work today?",
+      welcomeWithName: "Hey {name}, where feels strained today?",
+      homeSubGuide: "Tap your strained area for guided decompression stretches with synced 3D & MediaPipe:",
+      painAreas: [
+        { label: "🖐️ Elbow & Wrist Numb", sub: "Nerve glide + pendulum relief", area: "手肘手腕麻痺減壓", voice: "Selected elbow and wrist numbness relief" },
+        { label: "💻 Chin Tuck & Glide", sub: "Neck decompression + glide", area: "收下巴頸椎減壓", voice: "Selected chin tuck and gentle nerve glide" },
+        { label: "🦾 Armpit & Chest Pull", sub: "High open chest + side bend", area: "腋下胸邊手臂拉扯", voice: "Selected armpit, chest edge, and arm pull relief" },
+        { label: "⚡ Full Relief Set", sub: "Nerve glide + pendulum + open", area: "全身減壓循環", voice: "Selected full decompression sequence" }
+      ],
+      startBtn: "▶️ Start 3 Decompression Stretches",
+      preparingBtn: "⏳ Preparing decompression set...",
+      homeHelpBtn: "🔊 Listen to How It Works",
+      voiceCmdIdle: "🎙️ Say '唔識做', '教我', 'help', or 'teach me' anytime for a 2x 3D demo",
+      voiceCmdActive: "🟢 Voice trigger active: Say 'help', 'teach me', '唔識做', or '教我' for 3D demo",
+      legendHtml: "🟡 Yellow Dashed: Guide Path<br>🔵 Blue Line: MediaPipe Pose",
+      demoTitle: "🧍 3D Demo (Synced with MediaPipe)",
+      demoCycle: "Demo {n} / 2",
+      demoBottomHint: "3D range of motion matches MediaPipe detection thresholds",
+      manual3DBtn: "🧍 Need Help? Play 3D Coach Demo 2x",
+      replayBtn: "🔊 Re-explain + Say Ready & Start",
+      skipBtn: "⏭️ Skip to Next Stretch",
+      backHomeBtn: "🏠 Back to Home",
+      fbTitle: "🎉 Great work! Decompression stretch complete!",
+      fbDesc: "Tap how your arm, shoulder, and neck feel now:",
+      feelGood: "😊 Much looser, tingling & pull eased!",
+      feelSame: "😐 Slightly better, still a bit tight",
+      feelPain: "😣 Still sore / tingling, need rest",
+      famTitle: "📊 Stretch Logs & Recovery Summary",
+      refreshBtn: "🔄 Refresh Logs & Generate Summary",
+      famRecent: "Recent Stretch Logs:",
+      famBack: "⬅️ Back to Home",
+      cfgTitle: "⚙️ Settings & Data",
+      lblElderName: "Preferred Name (leave blank to ask by voice next time):",
+      saveCfgBtn: "💾 Save Settings",
+      cfgBackBtn: "Back",
+      clearDataBtn: "🗑️ Clear Local Data (Reset Name & Logs)",
+      defaultFriend: "Friend",
+      unitRep: "reps",
+      unitHold: "sec"
+    }
+  };
+
+  /**
+   * 每個動作都明確定義與 MediaPipe 偵測同步的目標角度參數：
+   * - joints / jointsRight: MediaPipe 關節索引 [A, B, C]，計算 ∠ABC
+   * - downAngle / upAngle: 對應 MediaPipe 偵測的起點與達標角度
+   * - demo3d: 3D 骨架與 2D 黃色虛線共用的運動類型及幅度映射
+   */
+  const EXERCISES = [
+    {
+      id: "ex1",
+      name: "溫和神經滑動（手臂平舉＋頭部傾斜）",
+      nameEn: "Gentle Nerve Gliding (Arm Raise + Head Tilt)",
+      area: "手肘手腕麻痺減壓 / 收下巴頸椎減壓 / 全身減壓循環",
+      target: 6,
+      mode: "rep",
+      region: "upper",
+      desc: "手臂自然平舉、手肘與手腕放鬆微曲（手指唔發力），頭部左右交替傾斜滑動神經。",
+      descEn: "Raise arm naturally with relaxed elbow and wrist (fingers relaxed) while gently tilting head side to side.",
+      detailExplain: "跟住圖解第一步，手臂自然向外平舉，手肘同手腕保持放鬆微曲，手指唔好發力，跟住黃色虛線慢慢拉開並交替傾斜頭部滑動神經。",
+      detailExplainEn: "Raise your arm out naturally with a relaxed elbow and wrist, fingers relaxed, and follow the yellow dashed guide smoothly.",
+      wrongMovePrompt: "手肘同手腕放鬆微曲，唔好死撐或者聳起膊頭呀。",
+      wrongMovePromptEn: "Keep elbow and wrist gently relaxed without shrugging your shoulder.",
+      correctHint: "手臂自然向外平舉並放鬆微曲，睇清楚 3D 示範兩次。",
+      correctHintEn: "Raise arm smoothly with a relaxed bend. Watch the 3D demo twice.",
+      // MediaPipe ∠hip(23)-shoulder(11)-elbow(13) 由自然垂下(~20°)升至平舉達標(>=82°)
+      joints: [23, 11, 13],
+      jointsRight: [24, 12, 14],
+      downAngle: 35,
+      upAngle: 82,
+      invert: false,
+      demoType: "arm_abduction_glide"
+    },
+    {
+      id: "ex2",
+      name: "垂臂肩胛減壓（身體微前傾擺動）",
+      nameEn: "Pendulum Shoulder & Scapular Release",
+      area: "手肘手腕麻痺減壓 / 全身減壓循環",
+      target: 6,
+      mode: "rep",
+      region: "upper",
+      desc: "身體微前傾、手臂完全放鬆自然下垂，跟住黃色虛線前後或微動肩胛釋放手肘與手腕負擔。",
+      descEn: "Lean torso slightly forward with arm completely relaxed and hanging, swinging gently along the guide.",
+      detailExplain: "跟住圖解第二步，身體微微向前傾，手臂完全放鬆好似鐘擺咁自然下垂，跟住黃色虛線慢慢前後擺動，釋放手肘同手腕嘅重力負擔。",
+      detailExplainEn: "Lean slightly forward and let your arm hang relaxed like a pendulum along the yellow guide to relieve elbow and wrist tension.",
+      wrongMovePrompt: "手臂要完全放鬆自然下垂，唔好用力舉起手臂呀。",
+      wrongMovePromptEn: "Let your arm hang loose and relaxed rather than lifting it with force.",
+      correctHint: "身體微前傾、手臂放鬆自然下垂擺動，睇 3D 示範兩次。",
+      correctHintEn: "Lean forward slightly and let arm swing loosely. Watch the 3D demo twice.",
+      // MediaPipe ∠hip(23)-shoulder(11)-elbow(13) 放鬆下垂(<=22°) -> 向前擺動達標(>=42°)
+      joints: [23, 11, 13],
+      jointsRight: [24, 12, 14],
+      downAngle: 22,
+      upAngle: 42,
+      invert: false,
+      demoType: "pendulum_swing"
+    },
+    {
+      id: "ex3",
+      name: "收下巴頸椎減壓（Chin Tuck）",
+      nameEn: "Chin Tuck Neck Decompression",
+      area: "收下巴頸椎減壓 / 全身減壓循環",
+      target: 10,
+      mode: "hold",
+      region: "upper",
+      desc: "坐正或企直，雙眼平視，下巴水平向後收（唔好低頭望地下），減輕頸椎與神經通道壓力。",
+      descEn: "Sit or stand tall with eyes level and draw your chin straight back horizontally without nodding down.",
+      detailExplain: "跟住圖解第三步，雙眼平視前方唔好低頭，將下巴水平向後收緊，感覺後頸拉長並保持住。",
+      detailExplainEn: "Keep eyes level straight ahead without looking down, glide your chin straight back horizontally, and hold.",
+      wrongMovePrompt: "唔好低頭望地下呀，雙眼平視，下巴水平向後收。",
+      wrongMovePromptEn: "Do not look down; keep eyes level and pull your chin straight back.",
+      correctHint: "雙眼平視，下巴水平向後收緊，睇 3D 示範兩次。",
+      correctHintEn: "Keep eyes level and glide chin straight back. Watch the 3D demo twice.",
+      holdThreshold: 8,
+      demoType: "chin_tuck"
+    },
+    {
+      id: "ex4",
+      name: "高角度開胸＋腋下前緣伸展",
+      nameEn: "High-Angle Chest & Axilla Stretch",
+      area: "腋下胸邊手臂拉扯 / 全身減壓循環",
+      target: 6,
+      mode: "rep",
+      region: "upper",
+      desc: "單手高舉向前上方延伸，身體微轉向前拉開腋下前緣與胸邊緊繃感。",
+      descEn: "Reach one arm high up and slightly forward while turning torso gently to open chest and armpit edge.",
+      detailExplain: "跟住圖解，單隻手慢慢高舉向上延伸，跟住黃色虛線拉開腋下胸邊同手臂，再慢慢放返落嚟。",
+      detailExplainEn: "Raise one arm high overhead along the yellow guide to stretch the armpit edge and chest, then lower smoothly.",
+      wrongMovePrompt: "手肘盡量伸直向上延伸，跟住黃色虛線拉開腋下同胸邊。",
+      wrongMovePromptEn: "Reach higher along the yellow guide to stretch the armpit and chest edge.",
+      correctHint: "單手高舉向上延伸拉開胸邊，睇 3D 示範兩次。",
+      correctHintEn: "Reach arm high up to open chest and armpit. Watch the 3D demo twice.",
+      // MediaPipe ∠hip(23)-shoulder(11)-elbow(13) 由垂下(~20°)升至高舉達標(>=135°)
+      joints: [23, 11, 13],
+      jointsRight: [24, 12, 14],
+      downAngle: 45,
+      upAngle: 135,
+      invert: false,
+      demoType: "high_reach_open"
+    },
+    {
+      id: "ex5",
+      name: "側彎拉腋＋側肋深度延伸",
+      nameEn: "Lateral Axilla & Rib Side Stretch",
+      area: "腋下胸邊手臂拉扯 / 收下巴頸椎減壓",
+      target: 6,
+      mode: "rep",
+      region: "upper",
+      desc: "單手舉高延伸，推髖向同側並向對側側彎，拉開腋下深處與側邊肋骨。",
+      descEn: "Reach one arm overhead and bend sideways to lengthen the deep armpit and side ribs.",
+      detailExplain: "跟住圖解，舉高手臂並向側邊慢慢彎腰，感覺腋下深處同側邊肋骨拉開，再返到正中。",
+      detailExplainEn: "Reach arm overhead and bend gently to the side along the yellow guide to stretch the deep armpit and ribs.",
+      wrongMovePrompt: "身體保持向側邊拉長，唔好向前寒背縮埋一舊。",
+      wrongMovePromptEn: "Bend smoothly to the side without hunching forward.",
+      correctHint: "舉高手臂向側邊慢慢拉長腋下同肋骨，睇 3D 示範兩次。",
+      correctHintEn: "Reach arm up and bend sideways. Watch the 3D demo twice.",
+      // MediaPipe ∠shoulder(11)-hip(23)-knee(25) 側彎時夾角由 ~175° 收窄至 <=148°
+      joints: [11, 23, 25],
+      jointsRight: [12, 24, 26],
+      downAngle: 172,
+      upAngle: 148,
+      invert: true,
+      demoType: "lateral_side_bend"
+    },
+    {
+      id: "ex6",
+      name: "雙臂平舉開合＋肩胛放鬆",
+      nameEn: "Bilateral Arm Raise & Scapular Release",
+      area: "手肘手腕麻痺減壓 / 收下巴頸椎減壓 / 腋下胸邊手臂拉扯",
+      target: 6,
+      mode: "rep",
+      region: "upper",
+      desc: "雙臂跟住黃色虛線向上展開舒展，再放鬆落返低，減輕肩頸與前臂張力。",
+      descEn: "Raise arms smoothly along the yellow guide to open up, then relax back down.",
+      detailExplain: "跟住黃色虛線將手臂向上展開拉筋，再慢慢放低放鬆，呼吸保持自然。",
+      detailExplainEn: "Follow the yellow guide to raise and open your arms, then lower smoothly with steady breathing.",
+      wrongMovePrompt: "動作放慢少少，跟住黃色虛線完整做一次。",
+      wrongMovePromptEn: "Slow down slightly and follow the yellow guide through the full range.",
+      correctHint: "跟住黃色虛線向上展開再放鬆落低，睇 3D 示範兩次。",
+      correctHintEn: "Follow the yellow guide up and back down. Watch the 3D demo twice.",
+      joints: [23, 11, 13],
+      jointsRight: [24, 12, 14],
+      downAngle: 35,
+      upAngle: 95,
+      invert: false,
+      demoType: "arm_abduction_glide"
+    }
+  ];
+
+  // 共用角度計算（2D MediaPipe 正規化座標與 3D 向量夾角共用同一套數學公式）
+  function computeAngleDeg(a, b, c) {
+    if (!a || !b || !c) return 0;
+    const v1x = a.x - b.x, v1y = a.y - b.y;
+    const v2x = c.x - b.x, v2y = c.y - b.y;
+    const rad = Math.atan2(v2y, v2x) - Math.atan2(v1y, v1x);
+    let deg = Math.abs((rad * 180.0) / Math.PI);
+    if (deg > 180.0) deg = 360.0 - deg;
+    return deg;
+  }
+
+  let exercisePhase = "explain";
+  let sequenceTimers = [];
+  let selectedPainIdx = 0;
+  let selectedPainArea = "手肘手腕麻痺減壓";
+  let sessionQueue = [];
+  let sessionIndex = 0;
+  let sessionResults = [];
+  let currentExercise = EXERCISES[0];
+
+  let poseLandmarker = null;
+  let camRunning = false;
+  let webcamStream = null;
+  let repCount = 0;
+  let stage = "down";
+  let angleHistory = [];
+  let collectedAngles = [];
+  let lastSpeakTime = 0;
+  let lastHoldTick = 0;
+  let lastSpokenText = "";
+  let pendingFirstSpeech = "";
+  let transitioning = false;
+
+  let isShowing3DDemo = false;
+  let demo3DTimer = null;
+  let demo3DCycleTimer = null;
+  let wrongMoveWarnedOnce = false;
+  let lastCoachHintTime = 0;
+  let activePhaseStartTime = 0;
+  let lastDistanceAlertTime = 0;
+  let noPersonFrames = 0;
+
+  let nameRecognizer = null;
+  let isListeningForName = false;
+  let cmdRecognizer = null;
+  let cmdListeningEnabled = false;
+  let isTTSSpeaking = false;
+
+  function t(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.zh[key] || "";
+  }
+  function exName(ex) { return currentLang === "en" ? ex.nameEn : ex.name; }
+  function exDesc(ex) { return currentLang === "en" ? ex.descEn : ex.desc; }
+  function exExplain(ex) { return currentLang === "en" ? ex.detailExplainEn : ex.detailExplain; }
+  function exWrongPrompt(ex) { return currentLang === "en" ? ex.wrongMovePromptEn : ex.wrongMovePrompt; }
+  function exHint(ex) { return currentLang === "en" ? ex.correctHintEn : ex.correctHint; }
+  function exUnit(ex) { return ex.mode === "hold" ? t("unitHold") : t("unitRep"); }
+
+  function clearSequenceTimers() {
+    sequenceTimers.forEach(function(id) { clearTimeout(id); });
+    sequenceTimers = [];
+  }
+  function scheduleStep(fn, delayMs) {
+    const id = setTimeout(fn, delayMs);
+    sequenceTimers.push(id);
+    return id;
+  }
+
+  function getConfig() {
+    let savedName = "";
+    try { savedName = (localStorage.getItem("workerName") || "").trim(); } catch (e) {}
+    return {
+      elderName: savedName || t("defaultFriend"),
+      hasSavedName: Boolean(savedName),
+      ollamaUrl: (safeGetItem("ollamaUrl") || "http://localhost:11434").replace(/\/$/, ""),
+      ollamaModel: safeGetItem("ollamaModel") || "qwen3-vl:2b",
+      sbUrl: (safeGetItem("sbUrl") || "").trim(),
+      sbKey: (safeGetItem("sbKey") || "").trim()
+    };
+  }
+
+  function getSupabaseClient() {
+    const cfg = getConfig();
+    if (!cfg.sbUrl || !cfg.sbKey || !window.supabase) return null;
+    try { return window.supabase.createClient(cfg.sbUrl, cfg.sbKey); } catch (e) { return null; }
+  }
+
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang === "en" ? "en" : "zh-HK";
+    document.getElementById("header-title").innerText = t("headerTitle");
+    document.getElementById("btn-lang-toggle").innerText = t("langBtn");
+    document.getElementById("btn-repeat").innerText = t("repeatBtn");
+    document.getElementById("btn-logs").innerText = t("logsBtn");
+
+    document.getElementById("onboard-title").innerText = t("onboardTitle");
+    document.getElementById("onboard-desc").innerText = t("onboardDesc");
+    document.getElementById("voice-listen-status").innerText = t("listenReady");
+    document.getElementById("btn-ask-name-again").innerText = t("askAgainBtn");
+    document.getElementById("onboarding-name-input").placeholder = t("namePlaceholder");
+    document.getElementById("btn-save-name").innerText = t("saveNameBtn");
+
+    const chips = t("chips");
+    const chipBox = document.getElementById("name-chips-box");
+    chipBox.innerHTML = "";
+    chips.forEach(function(c) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip-btn";
+      b.innerText = c;
+      b.addEventListener("click", function() { quickSetName(c); });
+      chipBox.appendChild(b);
+    });
+
+    document.getElementById("home-sub-guide").innerText = t("homeSubGuide");
+    const painList = t("painAreas");
+    const painGrid = document.getElementById("pain-grid");
+    painGrid.innerHTML = "";
+    painList.forEach(function(item, idx) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pain-btn" + (idx === selectedPainIdx ? " selected" : "");
+      b.dataset.idx = String(idx);
+      b.innerHTML = "<span>" + item.label + "</span><small>" + item.sub + "</small>";
+      b.addEventListener("click", function() { selectPainBtn(b); });
+      painGrid.appendChild(b);
+    });
+    selectedPainArea = painList[selectedPainIdx].area;
+
+    document.getElementById("btn-start-today").innerText = t("startBtn");
+    document.getElementById("btn-home-help").innerText = t("homeHelpBtn");
+
+    document.getElementById("voice-cmd-bar").innerText = cmdListeningEnabled ? t("voiceCmdActive") : t("voiceCmdIdle");
+    document.getElementById("hud-legend").innerHTML = t("legendHtml");
+    document.getElementById("demo3d-title").innerText = t("demoTitle");
+    document.getElementById("demo3d-hint").innerText = t("demoBottomHint");
+    document.getElementById("btn-manual-3d").innerText = t("manual3DBtn");
+    document.getElementById("btn-replay-intro").innerText = t("replayBtn");
+    document.getElementById("btn-skip-ex").innerText = t("skipBtn");
+    document.getElementById("btn-back-home").innerText = t("backHomeBtn");
+
+    document.getElementById("fb-title").innerText = t("fbTitle");
+    document.getElementById("fb-desc").innerText = t("fbDesc");
+    document.getElementById("btn-feel-good").innerText = t("feelGood");
+    document.getElementById("btn-feel-same").innerText = t("feelSame");
+    document.getElementById("btn-feel-pain").innerText = t("feelPain");
+
+    document.getElementById("fam-title").innerText = t("famTitle");
+    document.getElementById("btn-refresh-report").innerText = t("refreshBtn");
+    document.getElementById("fam-recent-title").innerText = t("famRecent");
+    document.getElementById("btn-fam-back").innerText = t("famBack");
+
+    document.getElementById("cfg-title").innerText = t("cfgTitle");
+    document.getElementById("lbl-elder-name").innerText = t("lblElderName");
+    document.getElementById("btn-save-cfg").innerText = t("saveCfgBtn");
+    document.getElementById("btn-cfg-back").innerText = t("cfgBackBtn");
+    document.getElementById("btn-clear-data").innerText = t("clearDataBtn");
+
+    applyNameToUI(getConfig(), false);
+  }
+
+  function toggleLanguage() {
+    currentLang = currentLang === "zh" ? "en" : "zh";
+    safeSetItem("appLang", currentLang);
+    applyLanguageUI();
+    const cfg = getConfig();
+    if (currentLang === "en") {
+      speak("Switched to English mode. Hey " + cfg.elderName + "! Tap your strained area, then press the green start button.", true);
+    } else {
+      speak("已切換為廣東話模式，" + cfg.elderName + "你好！揀一下最痠痛嘅部位，再按綠色大掣開始減壓拉筋。", true);
+    }
+  }
+
+  function isHelpTriggerPhrase(text) {
+    const clean = (text || "").toLowerCase().trim();
+    if (!clean) return false;
+    const keywords = [
+      "唔識做", "唔識", "教我", "點做", "示範", "點樣做", "睇示範",
+      "help", "teach me", "show me", "demo", "how to"
+    ];
+    return keywords.some(function(kw) { return clean.indexOf(kw) !== -1; });
+  }
+
+  function pauseCommandListener() {
+    if (cmdRecognizer) {
+      try { cmdRecognizer.abort(); } catch (e) {}
+      cmdRecognizer = null;
+    }
+  }
+
+  function startCommandListener() {
+    cmdListeningEnabled = true;
+    const bar = document.getElementById("voice-cmd-bar");
+    if (bar) bar.innerText = t("voiceCmdActive");
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+    if (isTTSSpeaking || isShowing3DDemo || document.getElementById("screen-coach").classList.contains("hidden")) {
+      return;
+    }
+
+    pauseCommandListener();
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = currentLang === "en" ? "en-US" : "zh-HK";
+      rec.continuous = true;
+      rec.interimResults = true;
+      cmdRecognizer = rec;
+
+      rec.onresult = function(event) {
+        if (!cmdListeningEnabled || isTTSSpeaking || isShowing3DDemo) return;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = (event.results[i][0] && event.results[i][0].transcript) || "";
+          if (isHelpTriggerPhrase(transcript)) {
+            pauseCommandListener();
+            requestManual3DDemo(true);
+            return;
+          }
+        }
+      };
+
+      rec.onerror = function() {};
+      rec.onend = function() {
+        cmdRecognizer = null;
+        if (cmdListeningEnabled && !isTTSSpeaking && !isShowing3DDemo && !document.getElementById("screen-coach").classList.contains("hidden")) {
+          setTimeout(startCommandListener, 350);
+        }
+      };
+
+      rec.start();
+    } catch (e) {}
+  }
+
+  function stopCommandListener() {
+    cmdListeningEnabled = false;
+    pauseCommandListener();
+    const bar = document.getElementById("voice-cmd-bar");
+    if (bar) bar.innerText = t("voiceCmdIdle");
+  }
+
+  function speak(text, force = false, onDone = null) {
+    lastSpokenText = text;
+    const now = Date.now();
+    if (!force && now - lastSpeakTime < 2200) {
+      if (onDone) setTimeout(onDone, 400);
+      return;
+    }
+    lastSpeakTime = now;
+
+    if (!("speechSynthesis" in window)) {
+      if (onDone) setTimeout(onDone, 1800);
+      return;
+    }
+
+    isTTSSpeaking = true;
+    pauseCommandListener();
+
+    function finishSpeakCallback() {
+      isTTSSpeaking = false;
+      if (cmdListeningEnabled && !isShowing3DDemo && !document.getElementById("screen-coach").classList.contains("hidden")) {
+        setTimeout(startCommandListener, 250);
+      }
+      if (onDone) onDone();
+    }
+
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = currentLang === "en" ? "en-US" : "zh-HK";
+      utter.rate = currentLang === "en" ? 0.96 : 0.92;
+      utter.pitch = 1.03;
+
+      const voices = window.speechSynthesis.getVoices();
+      if (currentLang === "en") {
+        const enVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().startsWith("en"); });
+        if (enVoice) utter.voice = enVoice;
+      } else {
+        const hkVoice = voices.find(function(v) { return v.lang && (v.lang.toLowerCase().includes("hk") || v.lang.toLowerCase().includes("yue")); });
+        const zhVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().startsWith("zh"); });
+        if (hkVoice) utter.voice = hkVoice;
+        else if (zhVoice) utter.voice = zhVoice;
+      }
+
+      let finished = false;
+      const estDuration = Math.max(1600, Math.min(9500, text.length * (currentLang === "en" ? 90 : 220)));
+      const fallbackTimer = setTimeout(function() {
+        if (!finished) {
+          finished = true;
+          finishSpeakCallback();
+        }
+      }, estDuration);
+
+      utter.onend = function() {
+        clearTimeout(fallbackTimer);
+        if (!finished) {
+          finished = true;
+          finishSpeakCallback();
+        }
+      };
+      utter.onerror = function() {
+        clearTimeout(fallbackTimer);
+        if (!finished) {
+          finished = true;
+          finishSpeakCallback();
+        }
+      };
+
+      window.speechSynthesis.speak(utter);
+    } catch (e) {
+      finishSpeakCallback();
+    }
+  }
+
+  if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = function() {
+      window.speechSynthesis.getVoices();
+    };
+  }
+
+  function unlockAndPlayPendingSpeech() {
+    if (pendingFirstSpeech) {
+      const msg = pendingFirstSpeech;
+      pendingFirstSpeech = "";
+      if (!getConfig().hasSavedName) {
+        askNameByVoiceAndListen(msg);
+      } else {
+        speak(msg, true);
+      }
+    }
+  }
+  document.addEventListener("pointerdown", unlockAndPlayPendingSpeech, { once: true });
+
+  function repeatLastVoice() {
+    pendingFirstSpeech = "";
+    const cfg = getConfig();
+    const fallback = currentLang === "en"
+      ? "Hey " + cfg.elderName + ", tap where feels strained today, then press the green button to start."
+      : cfg.elderName + "你好！揀一下邊度勞損痠痛，然後按綠色大掣開始減壓拉筋。";
+    speak(lastSpokenText || fallback, true);
+  }
+
+  function speakHomeIntro() {
+    pendingFirstSpeech = "";
+    const cfg = getConfig();
+    const msg = currentLang === "en"
+      ? "Hey " + cfg.elderName + "! Tap your strained area, then press the green button. Say help or teach me anytime to see the 3D coach demonstrate twice with MediaPipe-synced angles."
+      : cfg.elderName + "你好！喺畫面揀一下最痠痛嘅部位，按綠色大掣開始。拉筋期間隨時講「唔識做」、「教我」或者 help，3D 教練就會即刻按 MediaPipe 偵測標準示範兩次畀你睇。";
+    speak(msg, true);
+  }
+
+  function updateListenBadge(statusText, active) {
+    const badge = document.getElementById("voice-listen-status");
+    if (!badge) return;
+    badge.innerText = statusText;
+    badge.classList.toggle("listening", Boolean(active));
+  }
+
+  function stopNameListening() {
+    isListeningForName = false;
+    if (nameRecognizer) {
+      try { nameRecognizer.stop(); } catch (e) {}
+      nameRecognizer = null;
+    }
+    updateListenBadge(t("listenReady"), false);
+  }
+
+  function parseSpokenElderName(rawTranscript) {
+    const clean = (rawTranscript || "").trim();
+    if (!clean) return "";
+    if (currentLang === "en") {
+      const stripped = clean.replace(/^(my name is|call me|i am|i'm)\s+/i, "").trim();
+      return stripped.slice(0, 16);
+    }
+    const compact = clean.replace(/\s+/g, "");
+    if (compact.indexOf("師傅") !== -1) return "師傅";
+    if (compact.indexOf("同事") !== -1) return "同事";
+    if (compact.indexOf("老細") !== -1 || compact.indexOf("老闆") !== -1) return "老細";
+    if (compact.indexOf("師兄") !== -1) return "師兄";
+    if (compact.indexOf("師姐") !== -1) return "師姐";
+    const strippedZh = compact.replace(/^(我叫|叫我|我係|係|我)/, "").trim();
+    return strippedZh.slice(0, 10);
+  }
+
+  function listenForSpokenName() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      updateListenBadge(
+        currentLang === "en"
+          ? "💡 Voice input not supported on this browser. Please tap or type your name below."
+          : "💡 呢部機唔支援咪高風語音答話，請直接喺下面點一下或輸入稱呼",
+        false
+      );
+      return;
+    }
+    stopNameListening();
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = currentLang === "en" ? "en-US" : "zh-HK";
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      nameRecognizer = rec;
+      isListeningForName = true;
+      updateListenBadge(
+        currentLang === "en"
+          ? "🎤 Please say your name now (e.g. Alex, Master)..."
+          : "🎤 請而家出聲講：例如「師傅」、「同事」或你嘅名...",
+        true
+      );
+
+      rec.onresult = function(event) {
+        if (!isListeningForName) return;
+        const transcript = (event.results[0] && event.results[0][0] && event.results[0][0].transcript) || "";
+        const recognizedName = parseSpokenElderName(transcript);
+        stopNameListening();
+
+        if (recognizedName) {
+          document.getElementById("onboarding-name-input").value = recognizedName;
+          quickSetName(recognizedName);
+        } else {
+          const retryMsg = currentLang === "en"
+            ? "Sorry, I didn't catch that. Please say your name again or tap below."
+            : "唔好意思，啱啱未聽清楚，你可以再講一次點稱呼，或者喺下面點一下。";
+          speak(retryMsg, true, function() {
+            if (!getConfig().hasSavedName && !document.getElementById("screen-home").classList.contains("hidden")) {
+              listenForSpokenName();
+            }
+          });
+        }
+      };
+
+      rec.onerror = function() { stopNameListening(); };
+      rec.onend = function() {
+        if (isListeningForName) {
+          isListeningForName = false;
+          updateListenBadge(t("listenReady"), false);
+        }
+      };
+      rec.start();
+    } catch (e) {
+      isListeningForName = false;
+    }
+  }
+
+  function askNameByVoiceAndListen(customQuestion) {
+    const q = customQuestion || (currentLang === "en"
+      ? "Hello! Welcome to Physio Stretch Coach! First time here, what should I call you? Say your name or tap below, then pick your strained area and press the green start button."
+      : "你好呀！歡迎嚟到職人復健拉筋教練！第一次用，請問點稱呼你呀？你可以直接講師傅、同事或者你嘅名，亦可以喺下面點一下，再揀勞損部位按綠色大掣開始。");
+    updateListenBadge(
+      currentLang === "en"
+        ? "🔊 Greeting you first, then listening for your name..."
+        : "🔊 同你打緊招呼同問稱呼，聽完就出聲答我...",
+      false
+    );
+    speak(q, true, function() {
+      if (!getConfig().hasSavedName && !document.getElementById("screen-home").classList.contains("hidden")) {
+        listenForSpokenName();
+      }
+    });
+  }
+
+  function startVoiceNamePrompt() {
+    pendingFirstSpeech = "";
+    askNameByVoiceAndListen();
+  }
+
+  function applyNameToUI(cfg, speakGreeting) {
+    const nameCard = document.getElementById("first-time-name-card");
+    const heading = document.getElementById("welcome-heading");
+
+    if (cfg.hasSavedName) {
+      stopNameListening();
+      nameCard.classList.add("hidden");
+      heading.innerText = t("welcomeWithName").replace("{name}", cfg.elderName);
+      const greetMsg = currentLang === "en"
+        ? "Hey " + cfg.elderName + "! Welcome back! Tap which muscle feels strained today, then press the green button."
+        : cfg.elderName + "你好呀！開工或者收工辛苦晒！揀一下今日邊度勞損痠痛，按綠色大掣就可以開始減壓拉筋啦。";
+      lastSpokenText = greetMsg;
+      if (speakGreeting) {
+        pendingFirstSpeech = greetMsg;
+        speak(greetMsg, true);
+      }
+    } else {
+      nameCard.classList.remove("hidden");
+      heading.innerText = t("welcomeDefault");
+      const firstAskMsg = currentLang === "en"
+        ? "Hello! Welcome to Physio Stretch Coach! First time here, what should I call you? Say your name or tap below, then pick your strained area and press the green start button."
+        : "你好呀！歡迎嚟到職人復健拉筋教練！第一次用，請問點稱呼你呀？你可以直接講師傅、同事或者你嘅名，亦可以喺下面點一下，再揀勞損部位按綠色大掣開始。";
+      lastSpokenText = firstAskMsg;
+      if (speakGreeting) {
+        pendingFirstSpeech = firstAskMsg;
+        askNameByVoiceAndListen(firstAskMsg);
+      }
+    }
+  }
+
+  function quickSetName(name) {
+    pendingFirstSpeech = "";
+    stopNameListening();
+    safeSetItem("workerName", name);
+    const cfg = getConfig();
+    applyNameToUI(cfg, false);
+    const msg = currentLang === "en"
+      ? "Got it, " + cfg.elderName + "! Tap where feels strained today and press the green button to begin."
+      : "好，記住叫你" + cfg.elderName + "啦！" + cfg.elderName + "，今日邊度勞損緊？揀一下就可以按綠色大掣開始拉筋。";
+    speak(msg, true);
+  }
+
+  function confirmOnboardingName() {
+    pendingFirstSpeech = "";
+    stopNameListening();
+    const val = (document.getElementById("onboarding-name-input").value || "").trim();
+    if (!val) {
+      askNameByVoiceAndListen();
+      return;
+    }
+    quickSetName(val);
+  }
+
+  function showScreen(name) {
+    ["home", "coach", "feedback", "family", "settings"].forEach(function(s) {
+      document.getElementById("screen-" + s).classList.toggle("hidden", s !== name);
+    });
+  }
+
+  function backToHome() {
+    clearSequenceTimers();
+    stopCommandListener();
+    hide3DDemoOverlay();
+    stopCamera();
+    hideDistanceAlert();
+    showScreen("home");
+    applyNameToUI(getConfig(), false);
+  }
+
+  function openSettings() {
+    pendingFirstSpeech = "";
+    stopNameListening();
+    stopCommandListener();
+    clearSequenceTimers();
+    hide3DDemoOverlay();
+    stopCamera();
+    hideDistanceAlert();
+    const cfg = getConfig();
+    document.getElementById("cfg-elder-name").value = safeGetItem("workerName") || "";
+    document.getElementById("cfg-ollama-url").value = cfg.ollamaUrl;
+    document.getElementById("cfg-ollama-model").value = cfg.ollamaModel;
+    document.getElementById("cfg-sb-url").value = cfg.sbUrl;
+    document.getElementById("cfg-sb-key").value = cfg.sbKey;
+    showScreen("settings");
+  }
+
+  function saveSettings() {
+    const nameVal = document.getElementById("cfg-elder-name").value.trim();
+    if (nameVal) safeSetItem("workerName", nameVal);
+    else safeRemoveItem("workerName");
+    safeSetItem("ollamaUrl", document.getElementById("cfg-ollama-url").value.trim());
+    safeSetItem("ollamaModel", document.getElementById("cfg-ollama-model").value.trim());
+    safeSetItem("sbUrl", document.getElementById("cfg-sb-url").value.trim());
+    safeSetItem("sbKey", document.getElementById("cfg-sb-key").value.trim());
+    alert(currentLang === "en" ? "✅ Settings saved!" : "✅ 設定已儲存！");
+    backToHome();
+  }
+
+  function clearAllLocalData() {
+    const ok = confirm(
+      currentLang === "en"
+        ? "Clear all saved name and local stretch logs?"
+        : "確定要消除所有本機舊資料（包括已記住嘅稱呼同本機拉筋紀錄）嗎？"
+    );
+    if (!ok) return;
+    clearSequenceTimers();
+    stopCommandListener();
+    safeRemoveItem("workerName");
+    safeRemoveItem("localWorkerLogs");
+    safeRemoveItem("ollamaUrl");
+    safeRemoveItem("ollamaModel");
+    safeRemoveItem("sbUrl");
+    safeRemoveItem("sbKey");
+    document.getElementById("onboarding-name-input").value = "";
+    showScreen("home");
+    applyNameToUI(getConfig(), true);
+  }
+
+  function openFamilyView() {
+    pendingFirstSpeech = "";
+    stopNameListening();
+    stopCommandListener();
+    clearSequenceTimers();
+    hide3DDemoOverlay();
+    stopCamera();
+    hideDistanceAlert();
+    showScreen("family");
+    loadFamilyReport();
+  }
+
+  function selectPainBtn(btn) {
+    pendingFirstSpeech = "";
+    stopNameListening();
+    document.querySelectorAll(".pain-btn").forEach(function(b) {
+      b.classList.remove("selected");
+    });
+    btn.classList.add("selected");
+    selectedPainIdx = parseInt(btn.dataset.idx || "0", 10);
+    const painItem = t("painAreas")[selectedPainIdx];
+    selectedPainArea = painItem.area;
+    const suffix = currentLang === "en" ? ". Press the green button to start." : "。按綠色大掣就可以開始拉筋。";
+    speak(painItem.voice + suffix, true);
+  }
+
+  async function startTodaySession() {
+    pendingFirstSpeech = "";
+    stopNameListening();
+    clearSequenceTimers();
+
+    const cfg = getConfig();
+    const btn = document.getElementById("btn-start-today");
+    btn.disabled = true;
+    btn.innerText = t("preparingBtn");
+    speak(
+      currentLang === "en"
+        ? cfg.elderName + ", preparing 3 decompression stretches for you."
+        : cfg.elderName + "，幫你編排緊三個減壓拉筋動作，請稍等陣。",
+      true
+    );
+
+    try {
+      const keyword = selectedPainArea.slice(0, 4);
+      const matched = EXERCISES.filter(function(e) {
+        return e.area.indexOf(keyword) !== -1 || e.area.indexOf(selectedPainArea.slice(0, 2)) !== -1;
+      });
+      let picked = matched.slice(0, 3);
+      for (let i = 0; i < EXERCISES.length; i++) {
+        if (picked.length >= 3) break;
+        const ex = EXERCISES[i];
+        if (!picked.find(function(p) { return p.id === ex.id; })) {
+          picked.push(ex);
+        }
+      }
+
+      sessionQueue = picked;
+      sessionIndex = 0;
+      sessionResults = [];
+      showScreen("coach");
+      startCommandListener();
+      await startCamera();
+      runExerciseSequence(0, false);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = t("startBtn");
+    }
+  }
+
+  function setPhaseBadge(phaseKey, labelText) {
+    const badge = document.getElementById("phase-badge");
+    badge.className = "phase-badge phase-" + phaseKey;
+    badge.innerText = labelText;
+  }
+
+  function hideDistanceAlert() {
+    const el = document.getElementById("hud-distance-alert");
+    if (el) el.classList.add("hidden");
+  }
+
+  function showDistanceAlert(msg) {
+    const el = document.getElementById("hud-distance-alert");
+    if (!el) return;
+    el.innerText = msg;
+    el.classList.remove("hidden");
+  }
+
+  function hide3DDemoOverlay() {
+    isShowing3DDemo = false;
+    if (demo3DTimer) { clearTimeout(demo3DTimer); demo3DTimer = null; }
+    if (demo3DCycleTimer) { clearTimeout(demo3DCycleTimer); demo3DCycleTimer = null; }
+    const overlayEl = document.getElementById("demo3d-overlay");
+    if (overlayEl) overlayEl.classList.add("hidden");
+    if (window.setDemo3DActive) window.setDemo3DActive(false, currentExercise);
+  }
+
+  function trigger3DDemoTwice(reasonSpeech, allowAnyPhase) {
+    if (isShowing3DDemo || transitioning) return;
+    if (!allowAnyPhase && exercisePhase !== "active") return;
+
+    const wasBeforeActive = (exercisePhase === "explain" || exercisePhase === "ready");
+    clearSequenceTimers();
+    pauseCommandListener();
+
+    isShowing3DDemo = true;
+    wrongMoveWarnedOnce = false;
+
+    const overlayEl = document.getElementById("demo3d-overlay");
+    const badgeEl = document.getElementById("demo3d-cycle-badge");
+    overlayEl.classList.remove("hidden");
+    badgeEl.innerText = t("demoCycle").replace("{n}", "1");
+
+    if (window.setDemo3DActive) {
+      window.setDemo3DActive(true, currentExercise);
+    }
+
+    speak(reasonSpeech, true);
+
+    demo3DCycleTimer = setTimeout(function() {
+      if (!isShowing3DDemo) return;
+      badgeEl.innerText = t("demoCycle").replace("{n}", "2");
+      speak(
+        currentLang === "en"
+          ? "Watch once more, second demonstration."
+          : "再睇多一次，示範第二次。",
+        true
+      );
+    }, 3400);
+
+    demo3DTimer = setTimeout(function() {
+      if (!isShowing3DDemo) return;
+      hide3DDemoOverlay();
+      if (wasBeforeActive) {
+        enterActiveCheckPhase();
+      } else {
+        activePhaseStartTime = Date.now();
+        lastCoachHintTime = Date.now();
+        const resumeMsg = currentLang === "en"
+          ? "Now your turn! Follow the yellow dashed line."
+          : "好，3D 教練示範完兩次啦，到你跟住黃色虛線拉筋，繼續！";
+        document.getElementById("hud-guide").innerText = "🟢 " + resumeMsg;
+        speak(resumeMsg, true);
+      }
+    }, 6900);
+  }
+
+  function requestManual3DDemo(fromVoice) {
+    if (transitioning || document.getElementById("screen-coach").classList.contains("hidden")) return;
+    const prefix = fromVoice
+      ? (currentLang === "en" ? "Got it! Let me show you in 3D twice. " : "收到！我即刻播 3D 教練示範兩次畀你睇。")
+      : (currentLang === "en" ? "Sure! Watch the 3D coach demonstrate twice. " : "好呀，睇清楚 3D 教練示範兩次。");
+    trigger3DDemoTwice(prefix + exHint(currentExercise), true);
+  }
+
+  function runExerciseSequence(idx, isBetweenExercisesTransition) {
+    clearSequenceTimers();
+    hide3DDemoOverlay();
+    transitioning = false;
+    sessionIndex = idx;
+    currentExercise = sessionQueue[idx];
+    repCount = 0;
+    stage = "down";
+    angleHistory = [];
+    collectedAngles = [];
+    wrongMoveWarnedOnce = false;
+    lastCoachHintTime = 0;
+    activePhaseStartTime = 0;
+    noPersonFrames = 0;
+    hideDistanceAlert();
+
+    const stepText = currentLang === "en"
+      ? "Stretch " + (idx + 1) + " of " + sessionQueue.length
+      : "第 " + (idx + 1) + " 個拉筋（共 " + sessionQueue.length + " 個）";
+    document.getElementById("session-progress").innerText = stepText;
+    document.getElementById("coach-title").innerText = exName(currentExercise);
+    document.getElementById("coach-desc").innerText = exDesc(currentExercise);
+    document.getElementById("hud-count").innerText = "0 / " + currentExercise.target + " " + exUnit(currentExercise);
+
+    const orderPrefix = currentLang === "en"
+      ? (idx === 0 ? "First stretch: " : "Next stretch, number " + (idx + 1) + ": ")
+      : (idx === 0 ? "第一個減壓拉筋動作，" : "跟住落嚟第" + (idx + 1) + "個動作，");
+
+    const introSpeech = currentLang === "en"
+      ? orderPrefix + exName(currentExercise) + ". " + exExplain(currentExercise) + " Say help or teach me anytime for a 3D demo."
+      : orderPrefix + "叫「" + exName(currentExercise) + "」。" + exExplain(currentExercise) + " 隨時講「唔識做」或者「教我」，我就會播 3D 示範兩次。";
+
+    if (isBetweenExercisesTransition) {
+      exercisePhase = "rest";
+      setPhaseBadge("rest", currentLang === "en" ? "⏸️ Rest & Next Guide" : "⏸️ 放鬆同講解下一個");
+      document.getElementById("hud-guide").innerText = currentLang === "en" ? "Shake it out, listen to the next stretch..." : "抖一抖，聽我講解下一個拉筋動作...";
+      const restPrefix = currentLang === "en" ? "Nice job! Shake out your muscles. " : "做得好，呢組拉筋完成，放鬆一下。 ";
+      speak(restPrefix + introSpeech, true, function() {
+        scheduleStep(function() { enterReadyWithDashedGuide(); }, 600);
+      });
+    } else {
+      exercisePhase = "explain";
+      setPhaseBadge("explain", currentLang === "en" ? "① Listening to Guide" : "① 語音講解中");
+      document.getElementById("hud-guide").innerText = currentLang === "en" ? "Listen to instructions first..." : "先聽語音講解一次，未開始計數...";
+      speak(introSpeech, true, function() {
+        scheduleStep(function() { enterReadyWithDashedGuide(); }, 500);
+      });
+    }
+  }
+
+  function enterReadyWithDashedGuide() {
+    if (document.getElementById("screen-coach").classList.contains("hidden") || isShowing3DDemo) return;
+    exercisePhase = "ready";
+    setPhaseBadge("ready", currentLang === "en" ? "② Yellow Guide • Ready" : "② 黃色虛線・準備");
+    document.getElementById("hud-guide").innerText = currentLang === "en" ? "🟡 Yellow guide is on screen, get ready..." : "🟡 黃色虛線出咗嚟啦，準備...";
+    speak(currentLang === "en" ? "Ready" : "準備", true, function() {
+      scheduleStep(function() { enterActiveCheckPhase(); }, 950);
+    });
+  }
+
+  function enterActiveCheckPhase() {
+    if (document.getElementById("screen-coach").classList.contains("hidden") || isShowing3DDemo) return;
+    exercisePhase = "active";
+    activePhaseStartTime = Date.now();
+    lastCoachHintTime = Date.now();
+    wrongMoveWarnedOnce = false;
+    setPhaseBadge("active", currentLang === "en" ? "③ Start • Stretch Along" : "③ 開始・跟住拉筋");
+    document.getElementById("hud-guide").innerText = currentLang === "en" ? "🟢 Start! Follow the yellow dashed line" : "🟢 開始！跟住黃色虛線慢慢拉筋";
+    speak(currentLang === "en" ? "Start! Follow the yellow dashed line slowly." : "開始，跟住黃色虛線慢慢拉開。");
+  }
+
+  function replayCurrentExerciseIntro() {
+    clearSequenceTimers();
+    hide3DDemoOverlay();
+    transitioning = false;
+    repCount = 0;
+    stage = "down";
+    angleHistory = [];
+    collectedAngles = [];
+    wrongMoveWarnedOnce = false;
+    lastCoachHintTime = 0;
+    activePhaseStartTime = 0;
+    noPersonFrames = 0;
+    hideDistanceAlert();
+    document.getElementById("hud-count").innerText = "0 / " + currentExercise.target + " " + exUnit(currentExercise);
+    exercisePhase = "explain";
+    setPhaseBadge("explain", currentLang === "en" ? "① Listening to Guide" : "① 語音講解中");
+    document.getElementById("hud-guide").innerText = currentLang === "en" ? "Repeating instructions..." : "重新講解呢個拉筋動作...";
+    const msg = currentLang === "en"
+      ? "Let me explain again. " + exExplain(currentExercise)
+      : "我再講一次畀你聽。" + exExplain(currentExercise) + " 準備好就一齊拉。";
+    speak(msg, true, function() {
+      scheduleStep(function() { enterReadyWithDashedGuide(); }, 550);
+    });
+  }
+
+  function drawDashedBodyGuide(ctx, w, h, exId, lm) {
+    if (exercisePhase === "explain") return;
+
+    const phase = (Math.sin(performance.now() / 650) + 1) / 2;
+
+    let cx = w * 0.5;
+    let shoulderY = h * 0.34;
+    let shoulderHalf = w * 0.14;
+    let torsoH = h * 0.25;
+
+    if (lm && lm[11] && lm[12]) {
+      const lx = lm[11].x * w, ly = lm[11].y * h;
+      const rx = lm[12].x * w, ry = lm[12].y * h;
+      cx = (lx + rx) / 2;
+      shoulderY = (ly + ry) / 2;
+      const detectedHalf = Math.abs(lx - rx) / 2;
+      if (detectedHalf > 25 && detectedHalf < w * 0.35) {
+        shoulderHalf = detectedHalf;
+      }
+      if (lm[23] && lm[24]) {
+        const hipY = ((lm[23].y + lm[24].y) / 2) * h;
+        const detectedTorso = hipY - shoulderY;
+        if (detectedTorso > 40 && detectedTorso < h * 0.45) {
+          torsoH = detectedTorso;
+        }
+      }
+    }
+
+    const headR = shoulderHalf * 0.42;
+    let headX = cx;
+    let headY = shoulderY - headR * 1.45;
+    const hipY = shoulderY + torsoH;
+    const armLen = shoulderHalf * 1.65;
+
+    let lShoulder = { x: cx - shoulderHalf, y: shoulderY };
+    let rShoulder = { x: cx + shoulderHalf, y: shoulderY };
+    let lElbow = { x: lShoulder.x - shoulderHalf * 0.25, y: shoulderY + armLen * 0.52 };
+    let rElbow = { x: rShoulder.x + shoulderHalf * 0.25, y: shoulderY + armLen * 0.52 };
+    let lHand = { x: lElbow.x, y: lElbow.y + armLen * 0.48 };
+    let rHand = { x: rElbow.x, y: rElbow.y + armLen * 0.48 };
+    let lHip = { x: cx - shoulderHalf * 0.72, y: hipY };
+    let rHip = { x: cx + shoulderHalf * 0.72, y: hipY };
+
+    if (exId === "ex1" || exId === "ex6") {
+      // 手臂平舉＋頭部輕微交替傾斜
+      const ang = (0.35 + phase * 1.15);
+      rElbow = { x: rShoulder.x + Math.sin(ang) * armLen * 0.52, y: rShoulder.y + Math.cos(ang) * armLen * 0.52 };
+      rHand  = { x: rElbow.x + Math.sin(ang * 0.92) * armLen * 0.48, y: rElbow.y + Math.cos(ang * 0.92) * armLen * 0.48 };
+      headX += Math.sin(performance.now() / 500) * (headR * 0.25);
+    } else if (exId === "ex2") {
+      // 垂臂肩胛減壓：身體微前傾、手臂放鬆自然下垂擺動
+      headX += shoulderHalf * 0.22;
+      headY += headR * 0.25;
+      const swing = (phase - 0.5) * shoulderHalf * 0.55;
+      rElbow = { x: rShoulder.x + swing, y: rShoulder.y + armLen * 0.52 };
+      rHand  = { x: rElbow.x + swing * 1.25, y: rElbow.y + armLen * 0.48 };
+    } else if (exId === "ex3") {
+      // 收下巴頸椎減壓
+      headY -= phase * (headR * 0.22);
+    } else if (exId === "ex4") {
+      // 高角度開胸＋腋下前緣伸展
+      const lift = 0.4 + phase * 1.75;
+      rElbow = { x: rShoulder.x + Math.sin(lift) * armLen * 0.52, y: rShoulder.y - Math.cos(lift) * armLen * 0.52 };
+      rHand  = { x: rElbow.x + Math.sin(lift) * armLen * 0.48, y: rElbow.y - Math.cos(lift) * armLen * 0.48 };
+    } else if (exId === "ex5") {
+      // 側彎拉腋＋側肋延伸
+      const bend = phase * shoulderHalf * 0.65;
+      headX += bend * 0.85;
+      lShoulder.x += bend * 0.65;
+      rShoulder.x += bend * 0.65;
+      rElbow = { x: rShoulder.x + bend * 0.55, y: rShoulder.y - armLen * 0.55 };
+      rHand  = { x: rElbow.x + bend * 0.85, y: rElbow.y - armLen * 0.45 };
+    }
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.92)";
+    ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.setLineDash([16, 12]);
+
+    ctx.beginPath();
+    ctx.arc(headX, headY, headR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(lShoulder.x, lShoulder.y);
+    ctx.lineTo(rShoulder.x, rShoulder.y);
+    ctx.lineTo(rHip.x, rHip.y);
+    ctx.lineTo(lHip.x, lHip.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(lShoulder.x, lShoulder.y);
+    ctx.lineTo(lElbow.x, lElbow.y);
+    ctx.lineTo(lHand.x, lHand.y);
+    ctx.moveTo(rShoulder.x, rShoulder.y);
+    ctx.lineTo(rElbow.x, rElbow.y);
+    ctx.lineTo(rHand.x, rHand.y);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fde047";
+    [lHand, rHand].forEach(function(pt) {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
+  async function startCamera() {
+    if (camRunning) return;
+    try {
+      const video = document.getElementById("webcam");
+      webcamStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      video.srcObject = webcamStream;
+      await video.play();
+      camRunning = true;
+      requestAnimationFrame(predictLoop);
+
+      if (window.loadMediaPipeVision && !poseLandmarker) {
+        window.loadMediaPipeVision().then(function(lm) {
+          poseLandmarker = lm;
+        }).catch(function(err) {
+          console.warn("MediaPipe load fallback:", err);
+        });
+      }
+    } catch (err) {
+      speak(currentLang === "en" ? "Cannot access camera. Please check camera permission." : "開唔到鏡頭，請檢查一下瀏覽器鏡頭權限。", true);
+      document.getElementById("hud-guide").innerText = currentLang === "en" ? "Camera unavailable" : "無法開啟鏡頭，請檢查權限設定";
+    }
+  }
+
+  function stopCamera() {
+    camRunning = false;
+    if (webcamStream) {
+      webcamStream.getTracks().forEach(function(t) { t.stop(); });
+      webcamStream = null;
+    }
+  }
+
+  function smoothAngle(val) {
+    angleHistory.push(val);
+    if (angleHistory.length > 5) angleHistory.shift();
+    return angleHistory.reduce(function(s, v) { return s + v; }, 0) / angleHistory.length;
+  }
+
+  function checkRequiredRegionInFrame(lm) {
+    if (!lm) return false;
+    const requiredIndices = [0, 11, 12, 13, 14];
+    for (let i = 0; i < requiredIndices.length; i++) {
+      const pt = lm[requiredIndices[i]];
+      if (!pt || (pt.visibility !== undefined && pt.visibility < 0.35)) {
+        return notifyMissingPart();
+      }
+      if (pt.x < 0.03 || pt.x > 0.97 || pt.y < 0.03 || pt.y > 0.97) {
+        return notifyMissingPart();
+      }
+    }
+    hideDistanceAlert();
+    return false;
+  }
+
+  function notifyMissingPart() {
+    const uiAlert = currentLang === "en"
+      ? "📱 Please adjust the camera so your head, shoulders, and arms are in frame."
+      : "📱 鏡頭睇唔晒你嘅頭同雙手呀，請調整一下鏡頭對準上半身！";
+    const voiceAlert = currentLang === "en"
+      ? "I cannot see your shoulders and arms clearly. Please adjust the camera."
+      : "鏡頭睇唔晒你嘅膊頭同雙手呀，請將手機放遠少少或者調高少少。";
+    showDistanceAlert(uiAlert);
+    const now = Date.now();
+    if (now - lastDistanceAlertTime > 8000 && !isShowing3DDemo) {
+      lastDistanceAlertTime = now;
+      speak(voiceAlert, true);
+    }
+    return true;
+  }
+
+  function predictLoop() {
+    if (!camRunning) return;
+    const video = document.getElementById("webcam");
+    const canvas = document.getElementById("overlay");
+    const ctx = canvas.getContext("2d");
+
+    if (video.readyState >= 2) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      let detectedLm = null;
+      if (poseLandmarker) {
+        try {
+          const results = poseLandmarker.detectForVideo(video, performance.now());
+          detectedLm = (results.landmarks && results.landmarks.length > 0) ? results.landmarks[0] : null;
+        } catch (e) {}
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawDashedBodyGuide(ctx, canvas.width, canvas.height, currentExercise.id, detectedLm);
+
+      if (detectedLm) {
+        noPersonFrames = 0;
+        const missingRequiredPart = checkRequiredRegionInFrame(detectedLm);
+
+        if (exercisePhase === "active" && !transitioning && !isShowing3DDemo) {
+          if (window.VisionDrawingUtils && window.VisionPoseConnections) {
+            const drawingUtils = new window.VisionDrawingUtils(ctx);
+            drawingUtils.drawConnectors(detectedLm, window.VisionPoseConnections, { color: "#38bdf8", lineWidth: 5 });
+            drawingUtils.drawLandmarks(detectedLm, { color: "#2dd4bf", radius: 6 });
+          }
+          if (!missingRequiredPart) {
+            processExerciseLogic(detectedLm, canvas.height);
+          }
+        }
+      } else if (poseLandmarker && exercisePhase === "active" && !transitioning && !isShowing3DDemo) {
+        noPersonFrames++;
+        document.getElementById("hud-guide").innerText = currentLang === "en"
+          ? "Please sit or stand in front of the camera"
+          : "請對準畫面坐正或企好";
+        if (noPersonFrames === 80) {
+          const msg = currentLang === "en"
+            ? "I cannot see you. Please move into the camera view."
+            : "鏡頭睇唔到你呀，請企正少少或者將手機放遠少少對準畫面。";
+          showDistanceAlert("📱 " + msg);
+          speak(msg, true);
+        }
+      }
+    }
+    requestAnimationFrame(predictLoop);
+  }
+
+  function processExerciseLogic(lm, imgHeight) {
+    if (exercisePhase !== "active" || isShowing3DDemo) return;
+    const ex = currentExercise;
+    const guideEl = document.getElementById("hud-guide");
+    const countEl = document.getElementById("hud-count");
+    const now = Date.now();
+
+    if (ex.mode === "hold") {
+      if (!lm[0] || !lm[7] || !lm[8] || !lm[11] || !lm[12]) return;
+      const earMidY = (lm[7].y + lm[8].y) / 2;
+      const noseToEarLiftPx = (lm[0].y - earMidY) * imgHeight;
+      const shoulderWidthPx = Math.abs(lm[11].x - lm[12].x) * imgHeight;
+      const chinRetractScore = Math.max(noseToEarLiftPx, shoulderWidthPx * 0.06);
+
+      if (chinRetractScore >= ex.holdThreshold) {
+        if (now - lastHoldTick >= 1000) {
+          lastHoldTick = now;
+          lastCoachHintTime = now;
+          wrongMoveWarnedOnce = false;
+          repCount++;
+          collectedAngles.push(Math.round(chinRetractScore));
+          countEl.innerText = repCount + " / " + ex.target + " " + exUnit(ex);
+          guideEl.innerText = currentLang === "en"
+            ? "Hold chin tuck, " + repCount + " sec..."
+            : "保持收下巴拉長後頸，" + repCount + " 秒...";
+          if (repCount === Math.floor(ex.target / 2)) {
+            speak(currentLang === "en" ? "Great posture, keep breathing, halfway there!" : "姿勢好標準，保持深呼吸，仲有一半", true);
+          }
+          if (repCount >= ex.target) {
+            completeCurrentExercise(false);
+          }
+        }
+      } else {
+        guideEl.innerText = currentLang === "en"
+          ? "Keep eyes level, glide chin straight back"
+          : "雙眼平視，下巴水平向後收緊";
+        if (now - activePhaseStartTime > 4500 && !wrongMoveWarnedOnce && now - lastCoachHintTime > 4000) {
+          wrongMoveWarnedOnce = true;
+          lastCoachHintTime = now;
+          guideEl.innerText = "⚠️ " + exWrongPrompt(ex);
+          speak(exWrongPrompt(ex), true);
+        } else if (now - lastCoachHintTime > 8500 && now - activePhaseStartTime > 7500) {
+          lastCoachHintTime = now;
+          trigger3DDemoTwice(exHint(ex), false);
+        }
+      }
+      return;
+    }
+
+    const a1 = ex.joints[0], b1 = ex.joints[1], c1 = ex.joints[2];
+    const a2 = ex.jointsRight[0], b2 = ex.jointsRight[1], c2 = ex.jointsRight[2];
+    if (!lm[a1] || !lm[b1] || !lm[c1] || !lm[a2] || !lm[b2] || !lm[c2]) return;
+
+    const leftDeg = computeAngleDeg(lm[a1], lm[b1], lm[c1]);
+    const rightDeg = computeAngleDeg(lm[a2], lm[b2], lm[c2]);
+    const rawDeg = ex.invert ? Math.min(leftDeg, rightDeg) : Math.max(leftDeg, rightDeg);
+    const deg = Math.round(smoothAngle(rawDeg));
+
+    if (!ex.invert) {
+      if (deg <= ex.downAngle) {
+        stage = "down";
+        guideEl.innerText = currentLang === "en" ? "Follow the yellow guide, stretch slowly" : "跟住黃色虛線，慢慢拉開";
+      } else if (deg >= ex.upAngle && stage === "down") {
+        stage = "up";
+        wrongMoveWarnedOnce = false;
+        onOneRepDone();
+      } else if (stage === "down" && deg > ex.downAngle + 15) {
+        if (now - activePhaseStartTime > 4200 && !wrongMoveWarnedOnce && now - lastCoachHintTime > 4200) {
+          wrongMoveWarnedOnce = true;
+          lastCoachHintTime = now;
+          guideEl.innerText = "⚠️ " + exWrongPrompt(ex);
+          speak(exWrongPrompt(ex), true);
+        } else if (now - lastCoachHintTime > 8500 && now - activePhaseStartTime > 7500) {
+          lastCoachHintTime = now;
+          trigger3DDemoTwice(exHint(ex), false);
+          return;
+        }
+      }
+    } else {
+      if (deg >= ex.downAngle) {
+        stage = "down";
+        guideEl.innerText = currentLang === "en" ? "Follow the yellow guide, bend slowly" : "跟住黃色虛線，慢慢側彎拉開";
+      } else if (deg <= ex.upAngle && stage === "down") {
+        stage = "up";
+        wrongMoveWarnedOnce = false;
+        onOneRepDone();
+      } else if (stage === "down" && deg < ex.downAngle - 12) {
+        if (now - activePhaseStartTime > 4200 && !wrongMoveWarnedOnce && now - lastCoachHintTime > 4200) {
+          wrongMoveWarnedOnce = true;
+          lastCoachHintTime = now;
+          guideEl.innerText = "⚠️ " + exWrongPrompt(ex);
+          speak(exWrongPrompt(ex), true);
+        } else if (now - lastCoachHintTime > 8500 && now - activePhaseStartTime > 7500) {
+          lastCoachHintTime = now;
+          trigger3DDemoTwice(exHint(ex), false);
+          return;
+        }
+      }
+    }
+
+    if (repCount === 0 && activePhaseStartTime && (now - activePhaseStartTime > 10500) && (now - lastCoachHintTime > 8500)) {
+      lastCoachHintTime = now;
+      trigger3DDemoTwice(exHint(ex), false);
+    }
+
+    function onOneRepDone() {
+      repCount++;
+      lastCoachHintTime = Date.now();
+      collectedAngles.push(deg);
+      countEl.innerText = repCount + " / " + ex.target + " " + exUnit(ex);
+      guideEl.innerText = currentLang === "en"
+        ? "Nice! Rep " + repCount + ", return smoothly"
+        : "拉得好！第 " + repCount + " 下，慢慢還原";
+      if (repCount >= ex.target) {
+        completeCurrentExercise(false);
+      } else {
+        const praise = currentLang === "en"
+          ? (repCount === Math.ceil(ex.target / 2) ? repCount + " done, halfway there!" : repCount + ", slowly back")
+          : (repCount === Math.ceil(ex.target / 2) ? repCount + " 下啦，做咗一半，繼續保持！" : repCount + " 下，慢慢還原");
+        speak(praise, true);
+      }
+    }
+  }
+
+  function completeCurrentExercise(manualSkip) {
+    if (transitioning) return;
+    transitioning = true;
+    exercisePhase = "rest";
+    hide3DDemoOverlay();
+    hideDistanceAlert();
+    clearSequenceTimers();
+
+    const avgAngle = collectedAngles.length
+      ? Math.round(collectedAngles.reduce(function(a, b) { return a + b; }, 0) / collectedAngles.length)
+      : 0;
+
+    sessionResults.push({
+      exercise_id: currentExercise.id,
+      exercise_name: exName(currentExercise),
+      target_area: currentExercise.area,
+      reps_completed: repCount,
+      target_reps: currentExercise.target,
+      avg_angle: avgAngle
+    });
+
+    if (sessionIndex + 1 < sessionQueue.length) {
+      const nextIdx = sessionIndex + 1;
+      const nextEx = sessionQueue[nextIdx];
+      setPhaseBadge("rest", currentLang === "en" ? "⏸️ Rest & Next Guide" : "⏸️ 放鬆同講解下一個");
+      document.getElementById("hud-guide").innerText = currentLang === "en"
+        ? "👏 Shake it out, listen to the next stretch..."
+        : "👏 放鬆一下，聽我講解下一個拉筋動作...";
+
+      const bridgeSpeech = currentLang === "en"
+        ? (manualSkip ? "Okay, skipping to the next stretch. " : "Great job! Stretch finished. ")
+          + "Next is " + exName(nextEx) + ". " + exExplain(nextEx)
+        : (manualSkip ? "好，我哋跳去下一個拉筋動作。" : "做得好，呢組拉筋完成啦。")
+          + " 下一個動作係「" + exName(nextEx) + "」。" + exExplain(nextEx);
+
+      speak(bridgeSpeech, true, function() {
+        scheduleStep(function() { runExerciseSequence(nextIdx, false); }, 550);
+      });
+    } else {
+      stopCommandListener();
+      stopCamera();
+      showScreen("feedback");
+      const doneSpeech = currentLang === "en"
+        ? "Awesome! You completed all three decompression stretches! Tap below to log how you feel now."
+        : "辛苦晒！今日三個減壓拉筋動作全部完成啦！請點一下畫面上面，話我知你而家感覺點樣。";
+      speak(doneSpeech, true);
+    }
+  }
+
+  async function submitSimpleFeedback(painBefore, painAfter) {
+    const cfg = getConfig();
+    const sb = getSupabaseClient();
+
+    const rowsToInsert = sessionResults.map(function(r) {
+      return {
+        worker_name: cfg.elderName,
+        exercise_id: r.exercise_id,
+        exercise_name: r.exercise_name,
+        target_area: r.target_area,
+        reps_completed: r.reps_completed,
+        target_reps: r.target_reps,
+        avg_angle: r.avg_angle,
+        pain_before: painBefore,
+        pain_after: painAfter
+      };
+    });
+
+    const localLogs = JSON.parse(safeGetItem("localWorkerLogs") || "[]");
+    rowsToInsert.forEach(function(item) {
+      localLogs.unshift(Object.assign({}, item, { created_at: new Date().toISOString() }));
+    });
+    safeSetItem("localWorkerLogs", JSON.stringify(localLogs.slice(0, 200)));
+
+    if (sb) {
+      try {
+        await sb.from("worker_stretches").insert(rowsToInsert);
+      } catch (e) {}
+    }
+
+    const closingSpeech = currentLang === "en"
+      ? (painAfter > painBefore
+          ? "Got it " + cfg.elderName + ", noted that you still feel strained. Take a break and drink some water."
+          : "Got it " + cfg.elderName + ", your stretch session is logged! Remember to stay hydrated!")
+      : (painAfter > painBefore
+          ? "收到啦" + cfg.elderName + "，已經幫你記低今日勞損仲有啲痛，記得飲杯水休息下，唔好太勉強。"
+          : "收到啦" + cfg.elderName + "，已經幫你記低今日拉筋成績啦，記得飲杯水，每隔一個鐘起身鬆一鬆！");
+
+    speak(closingSpeech, true);
+    alert(currentLang === "en" ? "✅ Stretch session saved! Remember to drink water!" : "✅ 已經記低今日拉筋成績啦！辛苦晒，記得飲杯水！");
+    backToHome();
+  }
+
+  async function loadFamilyReport() {
+    const cfg = getConfig();
+    const sb = getSupabaseClient();
+    const logsEl = document.getElementById("workout-logs");
+    const summaryEl = document.getElementById("ai-family-summary");
+
+    logsEl.innerText = currentLang === "en" ? "Loading stretch logs..." : "正在讀取拉筋紀錄...";
+    summaryEl.innerText = currentLang === "en" ? "Analyzing recovery data..." : "正在分析勞損舒緩數據...";
+
+    let rows = [];
+    if (sb) {
+      try {
+        const res = await sb
+          .from("worker_stretches")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(15);
+        if (!res.error && res.data) rows = res.data;
+      } catch (e) {}
+    }
+    if (rows.length === 0) {
+      rows = JSON.parse(safeGetItem("localWorkerLogs") || "[]");
+    }
+
+    if (rows.length === 0) {
+      logsEl.innerText = currentLang === "en" ? "No stretch logs yet." : "暫時未有任何拉筋紀錄。";
+      summaryEl.innerText = currentLang === "en" ? "Not enough records to generate summary yet." : "尚未有足夠紀錄生成報告。";
+      return;
+    }
+
+    logsEl.innerHTML = rows.map(function(r) {
+      const dt = new Date(r.created_at).toLocaleString(currentLang === "en" ? "en-US" : "zh-HK", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      return '<div class="log-row"><b>' + r.exercise_name + '</b>（' + dt + '）<br>'
+        + (currentLang === "en" ? 'Done: ' : '完成：') + r.reps_completed + '/' + r.target_reps
+        + (currentLang === "en" ? ' | Angle: ' : ' ｜ 幅度：') + r.avg_angle + '°'
+        + (currentLang === "en" ? ' | Strain: ' : ' ｜ 痠痛指數：') + r.pain_before + ' ➔ <b>' + r.pain_after + '</b></div>';
+    }).join("");
+
+    const improved = rows.filter(function(r) { return r.pain_after < r.pain_before; }).length;
+    summaryEl.innerText = currentLang === "en"
+      ? "📊 [Recovery Summary]\n" + cfg.elderName + " completed " + rows.length + " decompression stretch sets, relieving tension in " + improved + " of them."
+      : "📊【職人勞損舒緩摘要】\n「" + cfg.elderName + "」近期共完成 " + rows.length + " 組減壓拉筋動作，其中 " + improved + " 組在拉筋後痠痛明顯減輕。建議定時起身活動，預防職業勞損！";
+  }
+
+  applyLanguageUI();
+  const initCfg = getConfig();
+  if (new URLSearchParams(location.search).get("role") === "report") {
+    openFamilyView();
+  } else {
+    applyNameToUI(initCfg, true);
+  }
+</script>
+
+<script type="module">
+  import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js";
+
+  window.loadMediaPipeVision = async () => {
+    const visionMod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+    const { PoseLandmarker, FilesetResolver, DrawingUtils } = visionMod;
+    window.VisionDrawingUtils = DrawingUtils;
+    window.VisionPoseConnections = PoseLandmarker.POSE_CONNECTIONS;
+    const vision = await FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+    );
+    return await PoseLandmarker.createFromOptions(vision, {
+      baseOptions: {
+        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+        delegate: "GPU"
+      },
+      runningMode: "VIDEO",
+      numPoses: 1,
+      minPoseDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+  };
+
+  const stageEl = document.getElementById("three-demo-stage");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#e2e8f0");
+
+  const camera3D = new THREE.PerspectiveCamera(42, 3 / 4, 0.1, 50);
+  camera3D.position.set(0, 1.42, 3.05);
+  camera3D.lookAt(0, 1.25, 0);
+
+  const renderer3D = new THREE.WebGLRenderer({ antialias: true });
+  renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stageEl.appendChild(renderer3D.domElement);
+
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.45);
+  scene.add(hemiLight);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+  dirLight.position.set(2, 4, 3);
+  scene.add(dirLight);
+
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0f4c81, roughness: 0.45 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.45 });
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.55 });
+
+  const rootGroup = new THREE.Group();
+  rootGroup.position.set(0, 0.88, 0);
+  scene.add(rootGroup);
+
+  const pelvis = new THREE.Group();
+  rootGroup.add(pelvis);
+
+  const torsoGroup = new THREE.Group();
+  pelvis.add(torsoGroup);
+  const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.64, 0.24), bodyMat);
+  torsoMesh.position.set(0, 0.32, 0);
+  torsoGroup.add(torsoMesh);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 0.74, 0);
+  torsoGroup.add(headGroup);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 22, 22), headMat);
+  headMesh.position.set(0, 0.08, 0);
+  headGroup.add(headMesh);
+
+  function createArm(sideSign) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(sideSign * 0.32, 0.56, 0);
+    torsoGroup.add(shoulder);
+
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.33, 8, 12), accentMat);
+    upperArm.position.set(0, -0.2, 0);
+    shoulder.add(upperArm);
+
+    const elbow = new THREE.Group();
+    elbow.position.set(0, -0.4, 0);
+    shoulder.add(elbow);
+
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.31, 8, 12), bodyMat);
+    forearm.position.set(0, -0.18, 0);
+    elbow.add(forearm);
+
+    return { shoulder, elbow };
+  }
+
+  function createLeg(sideSign) {
+    const hip = new THREE.Group();
+    hip.position.set(sideSign * 0.14, 0, 0);
+    pelvis.add(hip);
+
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.38, 8, 12), bodyMat);
+    thigh.position.set(0, -0.21, 0);
+    hip.add(thigh);
+
+    const knee = new THREE.Group();
+    knee.position.set(0, -0.42, 0);
+    hip.add(knee);
+
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.4, 8, 12), accentMat);
+    shin.position.set(0, -0.22, 0);
+    knee.add(shin);
+
+    return { hip, knee };
+  }
+
+  const leftArm = createArm(-1);
+  const rightArm = createArm(1);
+  const leftLeg = createLeg(-1);
+  const rightLeg = createLeg(1);
+
+  let demoRunning = false;
+  let activeExObj = null;
+
+  function resizeDemo3D() {
+    if (!stageEl || stageEl.clientWidth === 0 || stageEl.clientHeight === 0) return;
+    camera3D.aspect = stageEl.clientWidth / stageEl.clientHeight;
+    camera3D.updateProjectionMatrix();
+    renderer3D.setSize(stageEl.clientWidth, stageEl.clientHeight);
+  }
+
+  window.setDemo3DActive = function(active, exObj) {
+    demoRunning = Boolean(active);
+    activeExObj = exObj || null;
+    if (demoRunning) {
+      resizeDemo3D();
+    }
+  };
+
+  window.addEventListener("resize", resizeDemo3D);
+
+  function degToRad(deg) {
+    return (deg * Math.PI) / 180;
+  }
+
+  function animate3DDemo() {
+    requestAnimationFrame(animate3DDemo);
+    if (!demoRunning || !activeExObj) return;
+
+    rootGroup.position.set(0, 0.88, 0);
+    rootGroup.rotation.set(0, 0, 0);
+    pelvis.rotation.set(0, 0, 0);
+    torsoGroup.rotation.set(0, 0, 0);
+    headGroup.position.set(0, 0.74, 0);
+    headGroup.rotation.set(0, 0, 0);
+    leftArm.shoulder.rotation.set(0, 0, 0.12);
+    rightArm.shoulder.rotation.set(0, 0, -0.12);
+    leftArm.elbow.rotation.set(-0.22, 0, 0);
+    rightArm.elbow.rotation.set(-0.22, 0, 0);
+    leftLeg.hip.rotation.set(0, 0, 0);
+    rightLeg.hip.rotation.set(0, 0, 0);
+    leftLeg.knee.rotation.set(0, 0, 0);
+    rightLeg.knee.rotation.set(0, 0, 0);
+
+    // 0 -> 1 -> 0 週期，直接對應 MediaPipe 偵測的 downAngle -> upAngle
+    const cycle = (Math.sin(performance.now() / 580) + 1) / 2;
+    const ex = activeExObj;
+
+    if (ex.mode === "hold") {
+      rootGroup.rotation.y = 0.55;
+      headGroup.position.z = 0.08 - cycle * 0.11;
+      rightArm.shoulder.rotation.set(-0.9, 0, -0.2);
+      rightArm.elbow.rotation.set(-1.3, 0, 0);
+    } else if (ex.demoType === "arm_abduction_glide") {
+      // 同步 MediaPipe 角度：由 downAngle 升至 upAngle
+      const targetDeg = ex.downAngle + cycle * (ex.upAngle - ex.downAngle);
+      rightArm.shoulder.rotation.z = -degToRad(targetDeg);
+      rightArm.elbow.rotation.set(-0.25, 0, 0);
+      headGroup.rotation.z = Math.sin(performance.now() / 520) * 0.22;
+    } else if (ex.demoType === "pendulum_swing") {
+      // 身體微前傾，手臂放鬆自然下垂並按 upAngle 擺動
+      torsoGroup.rotation.x = 0.22;
+      const swingDeg = (cycle - 0.5) * ex.upAngle * 0.85;
+      rightArm.shoulder.rotation.set(-degToRad(swingDeg), 0, -0.08);
+      rightArm.elbow.rotation.set(-0.18, 0, 0);
+    } else if (ex.demoType === "high_reach_open") {
+      // 同步 MediaPipe 角度：高舉至 upAngle
+      const targetDeg = ex.downAngle + cycle * (ex.upAngle - ex.downAngle);
+      rightArm.shoulder.rotation.z = -degToRad(targetDeg);
+      torsoGroup.rotation.y = cycle * 0.22;
+    } else if (ex.demoType === "lateral_side_bend") {
+      // 同步 MediaPipe 側彎夾角：由 downAngle 側彎至 upAngle
+      const currentJointDeg = ex.downAngle - cycle * (ex.downAngle - ex.upAngle);
+      const bendRad = degToRad(180 - currentJointDeg) * 1.4;
+      torsoGroup.rotation.z = -bendRad;
+      rightArm.shoulder.rotation.z = -2.1;
+    }
+
+    renderer3D.render(scene, camera3D);
+  }
+  animate3DDemo();
+</script>
+</body>
+</html>

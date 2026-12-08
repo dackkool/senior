@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>長者智能飲食與餐單調節助手（免 API 修復版）</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --whatsapp: #16a34a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --yellow-bg: #fef9c3;
+      --yellow-text: #854d0e;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    header span {
+      font-size: 13px;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 0 12px 0;
+    }
+    .step-badge {
+      background: var(--primary);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label.field-lbl {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .tags-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .tag-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      background: #f8fafc;
+    }
+    .tag-chip input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+    .tag-chip.checked {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .sum-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+    .sum-box small {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .sum-box strong {
+      display: block;
+      font-size: 17px;
+      margin-top: 3px;
+      color: var(--text);
+    }
+
+    .photo-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .photo-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .photo-preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 12px;
+      margin-top: 10px;
+      display: none;
+      object-fit: cover;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-speak { background: #0284c7; color: #fff; }
+    .btn-danger-outline {
+      background: #fff;
+      color: #dc2626;
+      border: 1.5px solid #fca5a5;
+      font-size: 14px;
+      padding: 10px;
+    }
+
+    .prompt-preview {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #334155;
+      white-space: pre-wrap;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    /* 手動複製備援區 */
+    .fallback-copy-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+    }
+    .fallback-copy-box textarea {
+      font-size: 13px;
+      min-height: 110px;
+      margin-top: 6px;
+      background: #fff;
+    }
+
+    .result-banner {
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+    .result-banner.green { background: var(--green-bg); color: var(--green-text); border: 2px solid #86efac; }
+    .result-banner.yellow { background: var(--yellow-bg); color: var(--yellow-text); border: 2px solid #fde047; }
+    .result-banner.red { background: var(--red-bg); color: var(--red-text); border: 2px solid #fca5a5; }
+
+    .meal-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .meal-item:last-child { border-bottom: none; }
+    .meal-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+    }
+    .badge-light {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-text); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow-text); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      z-index: 99;
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍲 長者飲食與餐單調節</h1>
+  <span>免 API 修復版</span>
+</header>
+
+<div class="container">
+
+  <!-- 步驟 1：長者資料與身體標籤 -->
+  <div class="card">
+    <h2 class="step-title"><span class="step-badge">1</span>長者身體狀況設定（設定一次自動儲存）</h2>
+    <div class="row-2">
+      <div>
+        <label class="field-lbl">長者稱呼</label>
+        <input type="text" id="elder-name" value="婆婆" placeholder="例如：婆婆 / 伯伯" onchange="saveProfile()" />
+      </div>
+      <div>
+        <label class="field-lbl">今餐屬於</label>
+        <select id="meal-type" onchange="refreshPrompt()">
+          <option value="早餐">早餐</option>
+          <option value="午餐" selected>午餐</option>
+          <option value="下午茶">下午茶</option>
+          <option value="晚餐">晚餐</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="field-lbl">需要留意嘅身體狀況（可多選）：</label>
+    <div class="tags-grid" id="health-tags">
+      <label class="tag-chip"><input type="checkbox" value="高血壓（需低鈉少鹽）" checked onchange="onTagChange()">高血壓（低鈉）</label>
+      <label class="tag-chip"><input type="checkbox" value="糖尿病／血糖偏高（需低升糖、控碳水）" onchange="onTagChange()">糖尿病（控糖）</label>
+      <label class="tag-chip"><input type="checkbox" value="高血脂／膽固醇（需少油炸肥膩）" onchange="onTagChange()">高血脂（少油）</label>
+      <label class="tag-chip"><input type="checkbox" value="腎功能較弱（需限鉀、限磷、適量蛋白）" onchange="onTagChange()">腎功能弱</label>
+      <label class="tag-chip"><input type="checkbox" value="痛風／尿酸高（需低普林、少老火湯內臟）" onchange="onTagChange()">痛風（少老火湯）</label>
+      <label class="tag-chip"><input type="checkbox" value="牙口較弱／吞嚥慢（需軟爛易嚼食物）" onchange="onTagChange()">牙口弱（要軟爛）</label>
+    </div>
+  </div>
+
+  <!-- 步驟 2：影相 ＋ 複製 Prompt 去 WhatsApp Meta AI -->
+  <div class="card">
+    <h2 class="step-title"><span class="step-badge">2</span>影低食物 ＋ 傳去 WhatsApp Meta AI</h2>
+
+    <div class="photo-box">
+      <input type="file" id="food-photo-camera" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)" />
+      <input type="file" id="food-photo-album" accept="image/*" style="display:none" onchange="handlePhoto(event)" />
+      <div class="photo-btn-row">
+        <button type="button" class="btn btn-secondary" style="margin-top:0; font-size:15px; padding:12px;" onclick="triggerPhotoInput('food-photo-camera')">
+          📷 即時影相
+        </button>
+        <button type="button" class="btn btn-secondary" style="margin-top:0; font-size:15px; padding:12px;" onclick="triggerPhotoInput('food-photo-album')">
+          🖼️ 從相簿揀相
+        </button>
+      </div>
+      <img id="photo-preview" class="photo-preview" alt="食物相片預覽" />
+      <div id="photo-hint" style="font-size:13px; color:#64748b; margin-top:8px;">
+        揀完相會自動壓縮並暫存，提交紀錄後亦會跟住該餐留底
+      </div>
+    </div>
+
+    <label class="field-lbl">自動生成嘅 AI 分析指令（已包含今日已食紀錄）：</label>
+    <div class="prompt-preview" id="prompt-preview"></div>
+
+    <button type="button" class="btn btn-primary" onclick="copyPromptOnly()">
+      📋 1. 一鍵複製分析指令（Prompt）
+    </button>
+    <button type="button" class="btn btn-whatsapp" onclick="copyAndOpenWhatsApp()">
+      💬 2. 複製指令並打開 WhatsApp（貼畀 Meta AI）
+    </button>
+
+    <!-- 當瀏覽器封鎖剪貼簿時自動彈出，方便全選複製 -->
+    <div id="fallback-copy-box" class="fallback-copy-box">
+      <div style="font-size:14px; font-weight:800; color:#92400e;">
+        ⚠️ 瀏覽器限制自動複製，請直接點下面文字框「全選並複製」：
+      </div>
+      <textarea id="fallback-prompt-ta" readonly onclick="this.select()"></textarea>
+    </div>
+  </div>
+
+  <!-- 步驟 3：貼返 Meta AI 回覆 -->
+  <div class="card">
+    <h2 class="step-title"><span class="step-badge">3</span>將 Meta AI 嘅回覆貼返入嚟</h2>
+    <label class="field-lbl">長按下面輸入框「貼上（Paste）」Meta AI 覆你嘅成段文字：</label>
+    <textarea id="ai-reply-input" rows="4" placeholder="喺 WhatsApp 長按複製 Meta AI 嘅回覆，然後貼喺呢度..."></textarea>
+
+    <button type="button" class="btn btn-primary" onclick="parseAndSaveReply()">
+      ✅ 解析結果並計算餐單調節
+    </button>
+
+    <div id="latest-result" class="result-banner">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong id="res-title" style="font-size:18px;"></strong>
+        <span id="res-rating" style="font-size:15px; font-weight:900;"></span>
+      </div>
+      <div id="res-nutrients" style="font-size:14px; margin-bottom:8px; font-weight:700;"></div>
+      <div id="res-advice" style="font-size:16px; line-height:1.5; font-weight:700;"></div>
+      <button type="button" class="btn btn-speak" onclick="speakLatestAdvice()">
+        🔊 廣東話讀出下一餐建議
+      </button>
+    </div>
+  </div>
+
+  <!-- 步驟 4：今日營養累計與飲食紀錄 -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 class="step-title" style="margin:0;"><span class="step-badge">4</span>今日累計攝取（<span id="today-date"></span>）</h2>
+    </div>
+
+    <div class="summary-grid">
+      <div class="sum-box">
+        <small>總熱量</small>
+        <strong id="sum-cal">0 kcal</strong>
+      </div>
+      <div class="sum-box">
+        <small>蛋白質</small>
+        <strong id="sum-pro">0 g</strong>
+      </div>
+      <div class="sum-box">
+        <small>碳水</small>
+        <strong id="sum-carb">0 g</strong>
+      </div>
+      <div class="sum-box">
+        <small>鈉質</small>
+        <strong id="sum-sod">0 mg</strong>
+      </div>
+    </div>
+
+    <div id="meal-list" style="margin-top:12px;"></div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+      <button type="button" class="btn btn-whatsapp" style="font-size:14px; padding:10px;" onclick="shareDailyReportWhatsApp()">
+        📤 傳今日報告畀家人
+      </button>
+      <button type="button" class="btn btn-danger-outline" onclick="clearTodayMeals()">
+        🗑️ 清空今日紀錄
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const PROFILE_KEY = "elder_diet_profile_v2";
+  const MEALS_KEY_PREFIX = "elder_diet_meals_v2_";
+  const DRAFT_PHOTO_KEY = "elder_diet_draft_photo_v2";
+
+  let currentDraftPhoto = "";
+  let latestAdviceText = "";
+
+  function getTodayKey() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2800);
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window) || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-HK";
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // 1. 身體狀況儲存與讀取
+  function onTagChange() {
+    document.querySelectorAll("#health-tags .tag-chip").forEach(chip => {
+      const cb = chip.querySelector("input");
+      chip.classList.toggle("checked", cb.checked);
+    });
+    saveProfile();
+  }
+
+  function getSelectedTags() {
+    const arr = [];
+    document.querySelectorAll("#health-tags input:checked").forEach(cb => arr.push(cb.value));
+    return arr;
+  }
+
+  function saveProfile() {
+    const profile = {
+      name: document.getElementById("elder-name").value.trim() || "長輩",
+      tags: getSelectedTags()
+    };
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
+    refreshPrompt();
+  }
+
+  function loadProfile() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      if (saved) {
+        document.getElementById("elder-name").value = saved.name || "婆婆";
+        document.querySelectorAll("#health-tags input").forEach(cb => {
+          cb.checked = Array.isArray(saved.tags) && saved.tags.includes(cb.value);
+        });
+      }
+    } catch (e) {}
+    document.querySelectorAll("#health-tags .tag-chip").forEach(chip => {
+      chip.classList.toggle("checked", chip.querySelector("input").checked);
+    });
+  }
+
+  // 2. 今日飲食紀錄管理（含容錯儲存，避免相片過大爆 localStorage 配額）
+  function getTodayMeals() {
+    try {
+      return JSON.parse(localStorage.getItem(MEALS_KEY_PREFIX + getTodayKey()) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveTodayMeals(list) {
+    const key = MEALS_KEY_PREFIX + getTodayKey();
+    try {
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch (e) {
+      // 若空間不足，移除較舊紀錄嘅縮圖再試一次
+      const slim = list.map((item, idx) => idx < list.length - 1 ? { ...item, photo: "" } : item);
+      try {
+        localStorage.setItem(key, JSON.stringify(slim));
+        showToast("⚠️ 儲存空間緊張，已自動精簡舊相片");
+      } catch (e2) {}
+    }
+    renderMealsAndSummary();
+    refreshPrompt();
+  }
+
+  // 3. 食物相片壓縮與暫存（修復影相冇 Save 低 / 切出 App 後唔見相問題）
+  function triggerPhotoInput(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.value = "";
+    el.click();
+  }
+
+  function compressImageFile(file, maxWidth = 640, quality = 0.68) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = function() {
+          resolve(e.target.result || "");
+        };
+        img.src = e.target.result;
+      };
+      reader.onerror = function() {
+        resolve("");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderDraftPhoto(dataUrl) {
+    const img = document.getElementById("photo-preview");
+    const hint = document.getElementById("photo-hint");
+    if (dataUrl) {
+      img.src = dataUrl;
+      img.style.display = "inline-block";
+      hint.innerText = "✅ 相片已壓縮並暫存！去 WhatsApp 貼指令時，記得同時揀返呢張相傳畀 Meta AI。";
+    } else {
+      img.src = "";
+      img.style.display = "none";
+      hint.innerText = "揀完相會自動壓縮並暫存，提交紀錄後亦會跟住該餐留底";
+    }
+  }
+
+  async function handlePhoto(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    showToast("⏳ 正在處理並儲存相片...");
+    const compressed = await compressImageFile(file);
+    currentDraftPhoto = compressed;
+    try {
+      sessionStorage.setItem(DRAFT_PHOTO_KEY, compressed);
+    } catch (e) {}
+    renderDraftPhoto(currentDraftPhoto);
+    showToast("✅ 已 Save 低食物相片！");
+  }
+
+  function loadDraftPhoto() {
+    try {
+      const cached = sessionStorage.getItem(DRAFT_PHOTO_KEY) || "";
+      if (cached) {
+        currentDraftPhoto = cached;
+        renderDraftPhoto(currentDraftPhoto);
+      }
+    } catch (e) {}
+  }
+
+  // 4. 生成餵畀 Meta AI 嘅結構化 Prompt ＋ 多層剪貼簿複製（修復無反應問題）
+  function buildMetaPrompt() {
+    const name = document.getElementById("elder-name").value.trim() || "長輩";
+    const mealType = document.getElementById("meal-type").value;
+    const tags = getSelectedTags();
+    const healthDesc = tags.length > 0 ? tags.join("、") : "一般長者保健（均衡營養、防肌少症）";
+
+    const meals = getTodayMeals();
+    let historyDesc = "今日暫時未有其他餐飲紀錄。";
+    if (meals.length > 0) {
+      const items = meals.map(m => `${m.mealType}食咗「${m.food}」(約${m.calories}kcal, 鈉${m.sodium_mg}mg)`).join("；");
+      const totCal = meals.reduce((s, m) => s + (Number(m.calories) || 0), 0);
+      const totSod = meals.reduce((s, m) => s + (Number(m.sodium_mg) || 0), 0);
+      historyDesc = `今日之前已食：${items}（累計約 ${totCal} kcal，鈉 ${totSod} mg）。`;
+    }
+
+    return `請幫我分析香港長者「${name}」嘅【${mealType}】食物相片。
+【長者身體狀況】：${healthDesc}
+【今日已食情況】：${historyDesc}
+
+請用繁體中文（廣東話口吻）簡潔回覆：
+1. 認出相中菜式及估計份量。
+2. 按佢身體狀況評估今餐是否合適（green=好合適 / yellow=要留意份量 / red=唔建議多食）。
+3. 結合今日已食嘅嘢，畀出「下一餐具體餐單調節建議」（例如下一餐要減鹽、補蛋白質或少飯）。
+4. 務必喺回覆最後附上一行純 JSON（唔好改欄位名），方便我貼返入健康程式：
+{"food":"菜式名稱","calories":450,"protein":20,"carbs":55,"sodium_mg":650,"rating":"green","advice":"廣東話下一餐調節建議"}`;
+  }
+
+  function refreshPrompt() {
+    const p = buildMetaPrompt();
+    document.getElementById("prompt-preview").innerText = p;
+    const fbTa = document.getElementById("fallback-prompt-ta");
+    if (fbTa) fbTa.value = p;
+  }
+
+  function showFallbackCopyBox(text) {
+    const box = document.getElementById("fallback-copy-box");
+    const ta = document.getElementById("fallback-prompt-ta");
+    ta.value = text;
+    box.style.display = "block";
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+  }
+
+  function execCommandCopyFallback(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.width = "2em";
+      ta.style.height = "2em";
+      ta.style.opacity = "0.01";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function copyTextToClipboard(text) {
+    if (!text) return false;
+    // 優先試 execCommand（在部分 WebView / file:// / 非 HTTPS 環境更穩定）
+    if (execCommandCopyFallback(text)) {
+      document.getElementById("fallback-copy-box").style.display = "none";
+      return true;
+    }
+    // 再試 navigator.clipboard
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("fallback-copy-box").style.display = "none";
+        return true;
+      } catch (e) {}
+    }
+    // 最後備援：展開文字框並全選，確保用戶一定可以複製
+    showFallbackCopyBox(text);
+    return false;
+  }
+
+  async function copyPromptOnly() {
+    const prompt = buildMetaPrompt();
+    const ok = await copyTextToClipboard(prompt);
+    if (ok) {
+      showToast("✅ 已複製分析指令！請貼去 WhatsApp Meta AI");
+    } else {
+      showToast("📋 已顯示指令框並全選，請按「複製」");
+    }
+  }
+
+  async function copyAndOpenWhatsApp() {
+    const prompt = buildMetaPrompt();
+    await copyTextToClipboard(prompt);
+    showToast("💬 正在打開 WhatsApp...");
+    setTimeout(() => {
+      window.location.href = `https://wa.me/?text=${encodeURIComponent(prompt)}`;
+    }, 300);
+  }
+
+  // 5. 解析 Meta AI 回覆並將今餐相片一併存入紀錄
+  function parseAndSaveReply() {
+    const raw = document.getElementById("ai-reply-input").value.trim();
+    if (!raw) {
+      showToast("⚠️ 請先貼上 Meta AI 嘅回覆內容");
+      return;
+    }
+
+    let parsed = null;
+    const jsonMatches = raw.match(/\{[\s\S]*?\}/g);
+    if (jsonMatches && jsonMatches.length > 0) {
+      for (let i = jsonMatches.length - 1; i >= 0; i--) {
+        try {
+          const obj = JSON.parse(jsonMatches[i]);
+          if (obj && (obj.food || obj.advice || obj.calories !== undefined)) {
+            parsed = obj;
+            break;
+          }
+        } catch (e) {}
+      }
+    }
+
+    const mealType = document.getElementById("meal-type").value;
+    const nowTime = new Date().toLocaleTimeString("zh-HK", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+    let record;
+    if (parsed) {
+      const rating = ["green", "yellow", "red"].includes((parsed.rating || "").toLowerCase())
+        ? parsed.rating.toLowerCase()
+        : "yellow";
+      record = {
+        id: Date.now(),
+        time: nowTime,
+        mealType: mealType,
+        food: String(parsed.food || "已記錄餐食"),
+        calories: Math.round(Number(parsed.calories) || 0),
+        protein: Math.round(Number(parsed.protein) || 0),
+        carbs: Math.round(Number(parsed.carbs) || 0),
+        sodium_mg: Math.round(Number(parsed.sodium_mg) || 0),
+        rating: rating,
+        advice: String(parsed.advice || raw.replace(/\{[\s\S]*\}/, "").trim() || "下一餐記得保持清淡均衡。"),
+        photo: currentDraftPhoto || ""
+      };
+    } else {
+      record = {
+        id: Date.now(),
+        time: nowTime,
+        mealType: mealType,
+        food: `${mealType}紀錄（文字分析）`,
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        sodium_mg: 0,
+        rating: "yellow",
+        advice: raw.slice(0, 260),
+        photo: currentDraftPhoto || ""
+      };
+    }
+
+    const meals = getTodayMeals();
+    meals.push(record);
+    saveTodayMeals(meals);
+
+    // 清空當餐暫存相片，準備下一餐
+    currentDraftPhoto = "";
+    try { sessionStorage.removeItem(DRAFT_PHOTO_KEY); } catch (e) {}
+    renderDraftPhoto("");
+
+    displayLatestResult(record);
+    document.getElementById("ai-reply-input").value = "";
+    showToast("🎉 已儲存今餐（連同相片）並更新餐單建議！");
+  }
+
+  function displayLatestResult(rec) {
+    const box = document.getElementById("latest-result");
+    box.className = "result-banner " + rec.rating;
+    box.style.display = "block";
+
+    const ratingLabel = rec.rating === "green" ? "🟢 綠燈（好合適）"
+      : rec.rating === "red" ? "🔴 紅燈（要節制）"
+      : "🟡 黃燈（留意份量）";
+
+    document.getElementById("res-title").innerText = `${rec.mealType}：${rec.food}`;
+    document.getElementById("res-rating").innerText = ratingLabel;
+    document.getElementById("res-nutrients").innerText =
+      `估算：${rec.calories} kcal ｜ 蛋白質 ${rec.protein}g ｜ 碳水 ${rec.carbs}g ｜ 鈉 ${rec.sodium_mg}mg`;
+    document.getElementById("res-advice").innerText = `💡 下一餐調節建議：${rec.advice}`;
+
+    latestAdviceText = `${rec.mealType}食咗${rec.food}。${rec.advice}`;
+    speakText(latestAdviceText);
+  }
+
+  function speakLatestAdvice() {
+    if (latestAdviceText) speakText(latestAdviceText);
+  }
+
+  // 6. 渲染今日總結與列表（顯示已儲存嘅食物縮圖）
+  function renderMealsAndSummary() {
+    const meals = getTodayMeals();
+    let cal = 0, pro = 0, carb = 0, sod = 0;
+
+    meals.forEach(m => {
+      cal += Number(m.calories) || 0;
+      pro += Number(m.protein) || 0;
+      carb += Number(m.carbs) || 0;
+      sod += Number(m.sodium_mg) || 0;
+    });
+
+    document.getElementById("sum-cal").innerText = `${cal} kcal`;
+    document.getElementById("sum-pro").innerText = `${pro} g`;
+    document.getElementById("sum-carb").innerText = `${carb} g`;
+    document.getElementById("sum-sod").innerText = `${sod} mg`;
+
+    const listEl = document.getElementById("meal-list");
+    if (meals.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:14px;font-size:14px;">今日暫時未有飲食紀錄</div>`;
+      return;
+    }
+
+    listEl.innerHTML = meals.map(m => {
+      const badgeCls = m.rating === "green" ? "badge-green" : m.rating === "red" ? "badge-red" : "badge-yellow";
+      const badgeTxt = m.rating === "green" ? "綠燈" : m.rating === "red" ? "紅燈" : "黃燈";
+      const thumbHtml = m.photo ? `<img class="meal-thumb" src="${m.photo}" alt="食物相" />` : "";
+      return `
+        <div class="meal-item">
+          ${thumbHtml}
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:800;font-size:16px;">${m.time} 【${m.mealType}】${m.food}</div>
+            <div style="font-size:13px;color:#475569;margin-top:2px;">
+              ${m.calories} kcal · 蛋白 ${m.protein}g · 碳水 ${m.carbs}g · 鈉 ${m.sodium_mg}mg
+            </div>
+            <div style="font-size:13px;color:#0f766e;margin-top:4px;font-weight:700;">👉 ${m.advice}</div>
+          </div>
+          <span class="badge-light ${badgeCls}">${badgeTxt}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function shareDailyReportWhatsApp() {
+    const name = document.getElementById("elder-name").value.trim() || "長輩";
+    const meals = getTodayMeals();
+    if (meals.length === 0) {
+      showToast("⚠️ 今日仲未有飲食紀錄可以分享");
+      return;
+    }
+    const cal = meals.reduce((s, m) => s + (Number(m.calories) || 0), 0);
+    const pro = meals.reduce((s, m) => s + (Number(m.protein) || 0), 0);
+    const sod = meals.reduce((s, m) => s + (Number(m.sodium_mg) || 0), 0);
+    const lines = meals.map(m => `• ${m.mealType}：${m.food}（${m.advice}）`).join("\n");
+
+    const report = `🍲【${name}今日飲食與餐單調節報告】(${getTodayKey()})\n累計攝取：約 ${cal} kcal｜蛋白質 ${pro}g｜鈉 ${sod}mg\n\n ${lines}`;
+
+    window.location.href = `https://wa.me/?text=${encodeURIComponent(report)}`;
+  }
+
+  function clearTodayMeals() {
+    if (!confirm("確定要清空今日所有飲食紀錄？")) return;
+    localStorage.removeItem(MEALS_KEY_PREFIX + getTodayKey());
+    document.getElementById("latest-result").style.display = "none";
+    renderMealsAndSummary();
+    refreshPrompt();
+    showToast("已清空今日紀錄");
+  }
+
+  // 初始化
+  document.getElementById("today-date").innerText = getTodayKey();
+  loadProfile();
+  loadDraftPhoto();
+  renderMealsAndSummary();
+  refreshPrompt();
+</script>
+</body>
+</html>
